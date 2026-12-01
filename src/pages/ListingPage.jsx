@@ -51,7 +51,7 @@ export default function ListingPage() {
           </Link>
         </div>
         <div className="account">
-          <Link to="/login" className="nav-link">
+          <Link to={`/login?previous=${window.location.pathname}`} className="nav-link">
             <button className="login">Se connecter</button>
           </Link>
           <Link to={"/sign-in"} className="nav-link">

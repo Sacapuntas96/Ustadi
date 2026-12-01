@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import "./../Index.css";
 
@@ -42,7 +42,7 @@ export default function Contact() {
           </Link>
         </div>
         <div className="account">
-          <Link to="/login" className="nav-link">
+          <Link to={`/login?previous=${window.location.pathname}`} className="nav-link">
             <button className="login">Se connecter</button>
           </Link>
           <Link to={"/sign-in"} className="nav-link">
@@ -69,7 +69,8 @@ export default function Contact() {
               if (review.length >= 15) {
                 fetch(`/api/reviews?content=${review}`);
                 setMessageError(false)
-                navigate("/contact?success=true")
+                window.location.href = "/contact?success=true";
+                e.preventDefault()
               } else {
                 setMessageError(true);
                 

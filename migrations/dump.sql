@@ -4,6 +4,7 @@ DROP TABLE IF EXISTS students;
 DROP TABLE IF EXISTS tutor_reviews;
 DROP TABLE IF EXISTS tutors;
 DROP TABLE IF EXISTS website_reviews;
+
 CREATE TABLE listings (   listing_id INTEGER PRIMARY KEY AUTOINCREMENT,   title TEXT NOT NULL,   publish_date TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,   author_id INTEGER NOT NULL,   type TEXT NOT NULL,   subject TEXT NOT NULL,   location TEXT NOT NULL,   grade TEXT NOT NULL,   hourly_price REAL NOT NULL CHECK (hourly_price > 0) , description varchar(500));
 INSERT INTO "listings" ("listing_id","title","publish_date","author_id","type","subject","location","grade","hourly_price","description") VALUES(1,'Soutien en français : lecture et grammaire','2026-01-12 09:15:00',1,'offer','Français','Casablanca','CM2',80,'Améliorer la lecture, l''orthographe et la grammaire avec des exercices ludiques.');
 INSERT INTO "listings" ("listing_id","title","publish_date","author_id","type","subject","location","grade","hourly_price","description") VALUES(2,'Initiation à la programmation Python','2026-01-20 14:30:00',2,'offer','Informatique','Rabat','Terminale',150,'Apprendre les bases de Python avec de petits projets. Aucun prérequis.');
@@ -36,6 +37,20 @@ INSERT INTO "listings" ("listing_id","title","publish_date","author_id","type","
 INSERT INTO "listings" ("listing_id","title","publish_date","author_id","type","subject","location","grade","hourly_price","description") VALUES(29,'Technologie et dessin technique','2026-09-02 10:45:00',29,'offer','Technologie','Kénitra','Terminale',135,'Dessin technique, maquettes et aide pour le dossier de projet.');
 INSERT INTO "listings" ("listing_id","title","publish_date","author_id","type","subject","location","grade","hourly_price","description") VALUES(30,'Physique avancée : introduction quantique','2026-09-12 17:20:00',30,'offer','Physique-Chimie','Casablanca','Bac+3',190,'Mécanique quantique et thermodynamique avec un doctorant.');
 CREATE TABLE website_reviews (review_id INTEGER PRIMARY KEY, author_id INT NOT NULL, content varchar(500) NOT NULL, published_date DATE CURRENT_TIMESTAMP);
+INSERT INTO "website_reviews" ("review_id","author_id","content","published_date") VALUES(1,0,'efapizefùozùoznfùmoié','2026-11-27 15:22:32');
+INSERT INTO "website_reviews" ("review_id","author_id","content","published_date") VALUES(2,0,'efapizefùozùoznfùmoié','2026-11-27 15:22:34');
+INSERT INTO "website_reviews" ("review_id","author_id","content","published_date") VALUES(3,0,'efapizefùozùoznfùmoié','2026-11-27 15:22:35');
+INSERT INTO "website_reviews" ("review_id","author_id","content","published_date") VALUES(4,0,'efapizefùozùoznfùmoié','2026-11-27 15:22:35');
+INSERT INTO "website_reviews" ("review_id","author_id","content","published_date") VALUES(5,0,'efapizefùozùoznfùmoié','2026-11-27 15:22:35');
+INSERT INTO "website_reviews" ("review_id","author_id","content","published_date") VALUES(6,0,'efapizefùozùoznfùmoié','2026-11-27 15:22:35');
+INSERT INTO "website_reviews" ("review_id","author_id","content","published_date") VALUES(7,0,'efapizefùozùoznfùmoié','2026-11-27 15:22:35');
+INSERT INTO "website_reviews" ("review_id","author_id","content","published_date") VALUES(8,0,'efapizefùozùoznfùmoié','2026-11-27 15:22:36');
+INSERT INTO "website_reviews" ("review_id","author_id","content","published_date") VALUES(9,0,'efapizefùozùoznfùmoié','2026-11-27 15:22:36');
+INSERT INTO "website_reviews" ("review_id","author_id","content","published_date") VALUES(10,0,'efapizefùozùoznfùmoié','2026-11-27 15:22:37');
+INSERT INTO "website_reviews" ("review_id","author_id","content","published_date") VALUES(11,0,'efapizefùozùoznfùmoié','2026-11-27 15:22:37');
+INSERT INTO "website_reviews" ("review_id","author_id","content","published_date") VALUES(12,0,'efapizefùozùoznfùmoié','2026-11-27 15:22:38');
+INSERT INTO "website_reviews" ("review_id","author_id","content","published_date") VALUES(13,0,'efapizefùozùoznfùmoié','2026-11-27 15:22:38');
+INSERT INTO "website_reviews" ("review_id","author_id","content","published_date") VALUES(14,0,'azoifeporzngeongezmorngez','2026-11-27 15:25:23');
 CREATE TABLE tutor_reviews (review_id INTEGER PRIMARY KEY, author_id INT NOT NULL, tutor_id INT NOT NULL, content varchar(500) NOT NULL, published_date DATE CURRENT_TIMESTAMP);
 INSERT INTO "tutor_reviews" ("review_id","author_id","tutor_id","content","published_date") VALUES(0,1,1,'alalaalalala',-2019);
 CREATE TABLE IF NOT EXISTS "tutors" (     user_id INTEGER PRIMARY KEY AUTOINCREMENT,     first_name TEXT,     last_name TEXT,     email TEXT,     bio TEXT,     main_subject TEXT,     main_grade TEXT,     birth_date TEXT,     account_creation_date NUM,     phone_number INTEGER NOT NULL,     password_hash VARCHAR(255) NOT NULL,     city TEXT );
