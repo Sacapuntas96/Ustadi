@@ -1,6 +1,11 @@
 import { useState } from "react";
 import "../Index.css";
 import { Link } from "react-router-dom";
+import {
+  Show,
+
+  UserButton,
+} from "@clerk/react";
 
 export default function Home() {
   const [review_content, setReviewContent] = useState("");
@@ -72,16 +77,26 @@ export default function Home() {
             </button>
           </Link>
         </div>
+
         <div className="account">
-          <Link to={`/login?previous=${window.location.pathname}`} className="nav-link">
-            <button className="login">Se connecter</button>
-          </Link>
-          <Link to={"/sign-in"} className="nav-link">
-            <button className="signin">S'inscrire</button>
-          </Link>
-          <button className="profile"></button>
+          <Show when="signed-out">
+            <Link
+              to={`/login?previous=${window.location.pathname}`}
+              className="nav-link"
+            >
+              <button className="login">Se connecter</button>
+            </Link>
+            <Link to={"/sign-in"} className="nav-link">
+              <button className="signin">S'inscrire</button>
+            </Link>
+          </Show>
+          <Show when="signed-in">
+            <button className="login">Poster une annonce</button>
+            <UserButton className="profile"></UserButton>
+          </Show>
         </div>
       </div>
+
       <div className="hero">
         <h1>
           Le professeur&nbsp; <span>idéal</span>

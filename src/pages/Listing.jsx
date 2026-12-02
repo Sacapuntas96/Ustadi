@@ -1,7 +1,11 @@
 import { useEffectEvent, useEffect, useState, useMemo } from "react";
 import "../Index.css";
 import { Link, useSearchParams } from "react-router-dom";
+import {
+  Show,
 
+  UserButton,
+} from "@clerk/react";
 export default function Listing() {
   const SUBJECTS = [
     "Français",
@@ -164,13 +168,21 @@ export default function Listing() {
           </Link>
         </div>
         <div className="account">
-          <Link to={`/login?previous=${window.location.pathname}`} className="nav-link">
-            <button className="login">Se connecter</button>
-          </Link>
-          <Link to={"/sign-in"} className="nav-link">
-            <button className="signin">S'inscrire</button>
-          </Link>
-          <button className="profile"></button>
+          <Show when="signed-out">
+            <Link
+              to={`/login?previous=${window.location.pathname}`}
+              className="nav-link"
+            >
+              <button className="login">Se connecter</button>
+            </Link>
+            <Link to={"/sign-in"} className="nav-link">
+              <button className="signin">S'inscrire</button>
+            </Link>
+          </Show>
+          <Show when="signed-in">
+            <button className="login">Poster une annonce</button>
+            <UserButton className="profile"></UserButton>
+          </Show>
         </div>
       </div>
 

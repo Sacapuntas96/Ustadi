@@ -9,6 +9,7 @@ import Signin from "./pages/Signin";
 import Contact from "./pages/Contact";
 import ListingPage from "./pages/ListingPage";
 import UserProfile from "./pages/UserProfile";
+import { ClerkProvider, Show } from "@clerk/react";
 
 function App() {
   return (
@@ -23,7 +24,7 @@ function App() {
         <Route path="/sign-in" element={<Signin />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/listing-page" element={<ListingPage />} />
-        <Route path="/user-profile" element={<UserProfile/>}/>
+        <Route path="/user-profile" element={<UserProfile />} />
       </Routes>
     </>
   );

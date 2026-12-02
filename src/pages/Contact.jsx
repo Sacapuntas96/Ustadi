@@ -1,17 +1,21 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import "./../Index.css";
+import {
+  Show,
 
+  UserButton,
+} from "@clerk/react";
 
 export default function Contact() {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const [review, setReview] = useState(
     useSearchParams()[0].get("content") ?? "",
   );
   const [messageError, setMessageError] = useState(false);
 
-  const [searchParams, setSearchParams] = useSearchParams()
-  const [success, setSuccess] = useState(searchParams.get("success"))
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [success, setSuccess] = useState(searchParams.get("success"));
 
   return (
     <>
@@ -42,19 +46,29 @@ export default function Contact() {
           </Link>
         </div>
         <div className="account">
-          <Link to={`/login?previous=${window.location.pathname}`} className="nav-link">
-            <button className="login">Se connecter</button>
-          </Link>
-          <Link to={"/sign-in"} className="nav-link">
-            <button className="signin">S'inscrire</button>
-          </Link>
-          <button className="profile"></button>
+          <Show when="signed-out">
+            <Link
+              to={`/login?previous=${window.location.pathname}`}
+              className="nav-link"
+            >
+              <button className="login">Se connecter</button>
+            </Link>
+            <Link to={"/sign-in"} className="nav-link">
+              <button className="signin">S'inscrire</button>
+            </Link>
+          </Show>
+          <Show when="signed-in">
+            <button className="login">Poster une annonce</button>
+            <UserButton className="profile"></UserButton>
+          </Show>
         </div>
       </div>
       <main className="contact-content">
-        {success && <div className="signing-confirmation">
+        {success && (
+          <div className="signing-confirmation">
             <p>Votre avis a été envoyé avec succès</p>
-          </div>}
+          </div>
+        )}
         <section className="contact-container">
           <p className="contact-eyebrow">Contact</p>
           <h1>Contactez nous</h1>
@@ -68,13 +82,11 @@ export default function Contact() {
             onSubmit={(e) => {
               if (review.length >= 15) {
                 fetch(`/api/reviews?content=${review}`);
-                setMessageError(false)
+                setMessageError(false);
                 window.location.href = "/contact?success=true";
-                e.preventDefault()
+                e.preventDefault();
               } else {
                 setMessageError(true);
-                
-                
               }
               e.preventDefault();
             }}

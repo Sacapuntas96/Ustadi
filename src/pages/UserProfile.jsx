@@ -58,13 +58,21 @@ export default function UserProfile() {
           </Link>
         </div>
         <div className="account">
-          <Link to={`/login?previous=${window.location.pathname}`} className="nav-link">
-            <button className="login">Se connecter</button>
-          </Link>
-          <Link to={"/sign-in"} className="nav-link">
-            <button className="signin">S'inscrire</button>
-          </Link>
-          <button className="profile"></button>
+          <Show when="signed-out">
+            <Link
+              to={`/login?previous=${window.location.pathname}`}
+              className="nav-link"
+            >
+              <button className="login">Se connecter</button>
+            </Link>
+            <Link to={"/sign-in"} className="nav-link">
+              <button className="signin">S'inscrire</button>
+            </Link>
+          </Show>
+          <Show when="signed-in">
+            <button className="login">Poster une annonce</button>
+            <UserButton className="profile"></UserButton>
+          </Show>
         </div>
       </div>
 
@@ -130,10 +138,13 @@ export default function UserProfile() {
             </section>
             <section className="listing-page-description">
               <h2>Avis</h2>
-              {tutorReviews.length == 0 ? <p>Aucun</p> : 
-              tutorReviews.map((review) => {
-                return <p key={review.review_id}>{review.content}</p>;
-              })}
+              {tutorReviews.length == 0 ? (
+                <p>Aucun</p>
+              ) : (
+                tutorReviews.map((review) => {
+                  return <p key={review.review_id}>{review.content}</p>;
+                })
+              )}
             </section>
 
             <section className="listing-page-description">

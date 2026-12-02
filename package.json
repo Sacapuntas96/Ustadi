@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@clerk/localizations": "^4.28.0",
+    "@clerk/react": "^6.19.7",
     "@cloudflare/vite-plugin": "^1.68.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

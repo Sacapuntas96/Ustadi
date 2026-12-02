@@ -1579,6 +1579,8 @@ a.nav-link {
 
 /* Right side: form */
 .container > .filler {
+  justify-content: center;
+  align-items: center;
   position: relative;
   display: flex;
   height: 100%;

@@ -6,7 +6,7 @@ export default function ListingPage() {
   const [listingData, setListingData] = useState({});
   const [publisherData, setPublisherData] = useState({});
   const [searchParms, setSearchParm] = useSearchParams();
-  
+
   useEffect(() => {
     fetch(`/api/listing-page?id=${searchParms.get("id")}`)
       .then((res) => res.json())
@@ -18,8 +18,7 @@ export default function ListingPage() {
     fetch(`/api/tutors?id=${listingData.author_id}`)
       .then((res) => res.json())
       .then((value) => setPublisherData(...value));
-  }, [listingData
-  ]);
+  }, [listingData]);
 
   const [review_content, setReviewContent] = useState("");
   return (
@@ -51,13 +50,21 @@ export default function ListingPage() {
           </Link>
         </div>
         <div className="account">
-          <Link to={`/login?previous=${window.location.pathname}`} className="nav-link">
-            <button className="login">Se connecter</button>
-          </Link>
-          <Link to={"/sign-in"} className="nav-link">
-            <button className="signin">S'inscrire</button>
-          </Link>
-          <button className="profile"></button>
+          <Show when="signed-out">
+            <Link
+              to={`/login?previous=${window.location.pathname}`}
+              className="nav-link"
+            >
+              <button className="login">Se connecter</button>
+            </Link>
+            <Link to={"/sign-in"} className="nav-link">
+              <button className="signin">S'inscrire</button>
+            </Link>
+          </Show>
+          <Show when="signed-in">
+            <button className="login">Poster une annonce</button>
+            <UserButton className="profile"></UserButton>
+          </Show>
         </div>
       </div>
 
@@ -130,9 +137,9 @@ export default function ListingPage() {
                 {listingData.hourly_price} DH<span> / heure</span>
               </p>
               <Link to={`/user-profile?id=${listingData.author_id}`}>
-              <button className="listing-page-cta">
-                Contacter le professeur
-              </button>
+                <button className="listing-page-cta">
+                  Contacter le professeur
+                </button>
               </Link>
               <p className="listing-page-note">
                 Annonce publiée par le professeur{" "}
@@ -141,7 +148,8 @@ export default function ListingPage() {
                   style={{ color: "#ff8f3c", fontWeight: 600 }}
                   to={`/user-profile?id=${listingData.author_id}`}
                 >
-                  {publisherData.last_name ?? "(aucun nom de famille fourni)"} {publisherData.first_name}
+                  {publisherData.last_name ?? "(aucun nom de famille fourni)"}{" "}
+                  {publisherData.first_name}
                 </Link>
               </p>
             </aside>

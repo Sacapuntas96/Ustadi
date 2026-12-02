@@ -1,7 +1,10 @@
 import { useState, useTransition } from "react";
 import "../Index.css";
-import { Link } from "react-router-dom";
+import {
+  Show,
 
+  UserButton,
+} from "@clerk/react";
 export default function ForgotPassword() {
   const [is_verificating, setIsVerificating] = useState(false);
   const [error, setError] = useState(false);
