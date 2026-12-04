@@ -1,57 +1,52 @@
+"use client";
 import { useState } from "react";
-import "../Index.css";
-import {
-  Show,
+import ".././globals.css";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-  UserButton,
-} from "@clerk/react";
-import { Link } from "react-router-dom";
 export default function GetHelp() {
   const [review_content, setReviewContent] = useState("");
   return (
-    <div>
+    <>
       <div className="header">
-        <Link to={"/"}>
+        <Link href={"/"}>
           <img src="main.html" alt="" />
         </Link>
         <div className="button-container">
-          <Link to={"/"} className="nav-link">
+          <Link href={"/"} className="nav-link">
             <button>
               <p>Accueil</p>
             </button>
           </Link>
-          <Link to={"/listing"} className="nav-link">
+          <Link href={"/listing"} className="nav-link">
             <button>
               <p>Annonces</p>
             </button>
           </Link>
-          <Link to={"/contact"} className="nav-link">
+          <Link href={"/contact"} className="nav-link">
             <button>
               <p>Contact</p>
             </button>
           </Link>
-          <Link to={"/get-help"} className="nav-link">
+          <Link href={"/get-help"} className="nav-link">
             <button className="is-active">
               <p>Aide</p>
             </button>
           </Link>
         </div>
         <div className="account">
-          <Show when="signed-out">
-            <Link
-              to={`/login?previous=${window.location.pathname}`}
+                      <Link
+              href={`/login?previous=${usePathname()}`}
               className="nav-link"
             >
               <button className="login">Se connecter</button>
             </Link>
-            <Link to={"/sign-in"} className="nav-link">
+            <Link href={"/sign-in"} className="nav-link">
               <button className="signin">S'inscrire</button>
             </Link>
-          </Show>
-          <Show when="signed-in">
             <button className="login">Poster une annonce</button>
-            <UserButton className="profile"></UserButton>
-          </Show>
+            <div className="profile"></div>
+
         </div>
       </div>
 
@@ -79,7 +74,7 @@ export default function GetHelp() {
         <h2>Rechercher un tuteur</h2>
         <p>
           Depuis la page « Subjects », utilise la barre de recherche ou les
-          filtres pourn affiner par matière, niveau, ville et type de cours
+          filtres pour affiner par matière, niveau, ville et type de cours
           (présentiel, distanciel ou hybride). Chaque annonce affiche le tarif
           horaire, la localisation et la matière enseignée. Tu peux ouvrir
           plusieurs annonces dans des onglets pour comparer tranquillement.
@@ -164,7 +159,7 @@ export default function GetHelp() {
                 onChange={(e) => setReviewContent(e.target.value)}
                 placeholder="Je pense que..."
               />
-              <Link to={`/contact?content=${review_content}`}>
+              <Link href={`/contact?content=${review_content}`}>
                 <button>Envoyer</button>
               </Link>
             </div>
@@ -173,14 +168,14 @@ export default function GetHelp() {
           <div className="footer-links">
             <div className="footer-column">
               <h2>Assistance</h2>
-              <Link to={"/get-help"} className="nav-link">
+              <Link href={"/get-help"} className="nav-link">
                 <button>Obtenir de l'aide</button>
               </Link>
               <button>Comment ça marche</button>
             </div>
             <div className="footer-column">
               <h2>Mentions légales</h2>
-              <Link to="/privacy-policy" className="nav-link">
+              <Link href="/privacy-policy" className="nav-link">
                 <button>Politique de confidentialité</button>
               </Link>
             </div>
@@ -192,6 +187,6 @@ export default function GetHelp() {
           <span>Fabriqué au Maroc 🇲🇦</span>
         </div>
       </div>
-    </div>
+    </>
   );
 }
