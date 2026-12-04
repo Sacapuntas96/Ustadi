@@ -1,69 +1,207 @@
-import Image from "next/image";
+'use client';
+import { useState } from "react";
+import "./globals.css";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 
 export default function Home() {
+  const [review_content, setReviewContent] = useState("");
+
+  const subjects = [
+    "Français",
+    "Arabe",
+    "Amazighe",
+    "Anglais",
+    "Espagnol",
+    "Mathématiques",
+    "Physique-Chimie",
+    "Sciences de la Vie et de la Terre (SVT)",
+    "Histoire-Géographie",
+    "Éducation islamique",
+    "Philosophie",
+    "Informatique",
+    "Technologie",
+    "Éducation physique et sportive",
+    "Éducation artistique",
+  ];
+
+  const HOW_IT_WORKS_STEPS = [
+    {
+      title: "Crée ton compte",
+      text: "Inscris-toi avec ton e-mail ou ton numéro de téléphone, puis indique ton niveau et ta ville.",
+    },
+    {
+      title: "Trouve ton professeur",
+      text: "Filtre les annonces par matière, niveau, ville et type de cours. Le tarif horaire en dirhams est affiché sur chaque annonce.",
+    },
+    {
+      title: "Contacte-le",
+      text: "Présente-toi, indique la matière et tes disponibilités. Le professeur confirme la séance et le lieu.",
+    },
+    {
+      title: "Participes aux cours particuliers",
+      text: "Tu règles directement le professeur au tarif affiché, sans frais cachés.",
+    },
+  ];
+
+  const [query, setQuery] = useState("");
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <div className="header">
+        <Link href={"/"}>
+          <img alt="" />
+        </Link>
+        <div className="button-container">
+          <Link href={"/"} className="nav-link">
+            <button className="is-active">
+              <p>Accueil</p>
+            </button>
+          </Link>
+          <Link href={"/listing"} className="nav-link">
+            <button>
+              <p>Annonces</p>
+            </button>
+          </Link>
+          <Link href={"/contact"} className="nav-link">
+            <button>
+              <p>Contact</p>
+            </button>
+          </Link>
+          <Link href={"/get-help"} className="nav-link">
+            <button>
+              <p>Aide</p>
+            </button>
+          </Link>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+
+        <div className="account">
+            <Link
+              href={`/login?previous=${usePathname()}`}
+              className="nav-link">
+              <button className="login">Se connecter</button>
+            </Link>
+            <Link href={"/sign-in"} className="nav-link">
+              <button className="signin">S'inscrire</button>
+            </Link>
+            <button className="login">Poster une annonce</button>
+            <button className="profile"></button>
+        </div>
+      </div>
+
+      <div className="hero">
+        <h1>
+          Le professeur&nbsp; <span>idéal</span>
+          <br />
+          Au prix&nbsp;<span>idéal</span>
+        </h1>
+        <p>Trouve la matière qui te convient</p>
+        <div className="catalog">
+          <div className="search">
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Rechercher un cours..."
+              type="text"
+              onKeyDown={(e) => {
+                if (e.key == "Enter")
+                  useRouter().push(`/listing?query=${encodeURIComponent(query)}`);
+              }}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <Link className="nav-link" href={`/listing?query=${query}`}>    
+              <button>Rechercher</button>
+            </Link>
+          </div>
+          <div className="subjects">
+            {subjects.map((subject) => (
+              <Link
+                href={`/listing?subject=${encodeURIComponent(subject)}`}
+                key={subjects.indexOf(subject)}
+              >
+                <button>{subject}</button>
+              </Link>
+            ))}
+          </div>
         </div>
-      </main>
-    </div>
+      </div>
+      <div className="tutor">
+        <h1>
+          Tu cherches un emploi de professeur particulier ? <br />
+          Nous recrutons !
+        </h1>
+        <p>
+          Rejoins notre communauté et trouve des élèves à qui enseigner ta
+          matière
+        </p>
+        <Link href={"/sign-in?type=tutor"}>
+          <button>Postuler</button>
+        </Link>
+      </div>
+      <div className="how-it-works" id="how-it-works">
+        <div className="hiw-intro">
+          <h2>Comment ça marche</h2>
+          <p>De la recherche à la première séance, en quatre étapes.</p>
+          <Link href="/listing" className="nav-link">
+            <button className="hiw-cta">Voir les annonces</button>
+          </Link>
+        </div>
+        <ol className="hiw-steps">
+          {HOW_IT_WORKS_STEPS.map((step) => (
+            <li className="hiw-step" key={step.title}>
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="footer">
+        <div className="footer-top">
+          <div className="first-container">
+            <h1>
+              Ustadi<span>.</span>
+            </h1>
+            <p className="footer-tagline">
+              Trouve le bon professeur pour chaque matière, au bon prix.
+            </p>
+            <label htmlFor="review">Envie de nous laisser un avis ?</label>
+            <div className="submit">
+              <input
+                id="review"
+                type="text"
+                value={review_content}
+                onChange={(e) => setReviewContent(e.target.value)}
+                placeholder="Je pense que..."
+              />
+              <Link href={`/contact?content=${encodeURIComponent(review_content)}`}>
+                <button>Envoyer</button>
+              </Link>
+            </div>
+          </div>
+
+          <div className="footer-links">
+            <div className="footer-column">
+              <h2>Assistance</h2>
+              <Link href={"/get-help"} className="nav-link">
+                <button>Obtenir de l'aide</button>
+              </Link>
+              <button>Comment ça marche</button>
+            </div>
+            <div className="footer-column">
+              <h2>Mentions légales</h2>
+              <Link href="/privacy-policy" className="nav-link">
+                <button>Politique de confidentialité</button>
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        <div className="footer-bottom">
+          <span>© 2026 Ustadi. Tous droits réservés.</span>
+          <span>Fabriqué au Maroc 🇲🇦</span>
+        </div>
+      </div>
+    </>
   );
 }
