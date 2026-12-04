@@ -1,4 +1,4 @@
-'use client';
+"use client";
 import { useState } from "react";
 import "./globals.css";
 import Link from "next/link";
@@ -76,16 +76,14 @@ export default function Home() {
         </div>
 
         <div className="account">
-            <Link
-              href={`/login?previous=${usePathname()}`}
-              className="nav-link">
-              <button className="login">Se connecter</button>
-            </Link>
-            <Link href={"/sign-in"} className="nav-link">
-              <button className="signin">S'inscrire</button>
-            </Link>
-            <button className="login">Poster une annonce</button>
-            <button className="profile"></button>
+          <Link href={`/login?previous=${usePathname()}`} className="nav-link">
+            <button className="login">Se connecter</button>
+          </Link>
+          <Link href={"/sign-in"} className="nav-link">
+            <button className="signin">S'inscrire</button>
+          </Link>
+          <button className="login">Poster une annonce</button>
+          <button className="profile"></button>
         </div>
       </div>
 
@@ -105,10 +103,12 @@ export default function Home() {
               type="text"
               onKeyDown={(e) => {
                 if (e.key == "Enter")
-                  useRouter().push(`/listing?query=${encodeURIComponent(query)}`);
+                  useRouter().push(
+                    `/listing?query=${encodeURIComponent(query)}`,
+                  );
               }}
             />
-            <Link className="nav-link" href={`/listing?query=${query}`}>    
+            <Link className="nav-link" href={`/listing?query=${query}`}>
               <button>Rechercher</button>
             </Link>
           </div>
@@ -174,7 +174,9 @@ export default function Home() {
                 onChange={(e) => setReviewContent(e.target.value)}
                 placeholder="Je pense que..."
               />
-              <Link href={`/contact?content=${encodeURIComponent(review_content)}`}>
+              <Link
+                href={`/contact?content=${encodeURIComponent(review_content)}`}
+              >
                 <button>Envoyer</button>
               </Link>
             </div>
