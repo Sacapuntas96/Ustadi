@@ -1,25 +1,32 @@
 "use client";
 import ".././globals.css";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-export default function Login() {
+interface errors {
+  identifier?: boolean;
+  password?: boolean;
+}
+
+function LoginContent() {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
 
   const [loginType, setLoginType] = useState("Adresse e-mail");
 
-  const [errors, setErrors] = useState({});
+  const [errors, setErrors] = useState<errors>({});
   const [errorMessage, setErrorMessage] = useState("E-mail invalide");
 
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [hasSignedIn, setHasSignedIn] = useState(
+    useSearchParams()?.get("signed_in") || "",
+  );
 
-  const [hasSignedIn, setHasSignedIn] = useState(searchParams.get("signed_in"));
+  const [prevousPage, setPreviousPage] = useState(
+    useSearchParams()?.get("previous") || "",
+  );
 
-  const [prevousPage, setPreviousPage] = useState(searchParams.get("previous"));
-
-  const handle_error = (type) => {
+  const handle_error = (type: string) => {
     if (type == "Numéro de téléphone") {
       setErrorMessage("Numéro de téléphone invalide");
     } else {
@@ -27,7 +34,7 @@ export default function Login() {
     }
   };
 
-  const normalizePhone = (phone) => {
+  const normalizePhone = (phone: string) => {
     let p = phone.replace(/[\s.-]/g, "");
 
     if (p.startsWith("+212")) {
@@ -41,19 +48,19 @@ export default function Login() {
     return p;
   };
 
-  const phone_error = (phone) => {
+  const phone_error = (phone: string) => {
     return !/^0[5-7]\d{8}$/.test(normalizePhone(phone));
   };
 
-  const email_error = (mail) => {
+  const email_error = (mail: string) => {
     return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail.trim());
   };
 
-  const password_error = (pass) => {
+  const password_error = (pass: string) => {
     return pass.length < 8;
   };
 
-  const clearError = (field) => {
+  const clearError = (field: keyof errors) => {
     setErrors({ ...errors, [field]: false });
   };
 
@@ -68,7 +75,7 @@ export default function Login() {
     setErrors(newErrors);
 
     if (!Object.values(newErrors).some((element) => element == true)) {
-      window.location.href = `${prevousPage}`;
+      useRouter().push(prevousPage);
     }
   };
 
@@ -88,9 +95,16 @@ export default function Login() {
               <p>Votre compte a été créé avec succès</p>
             </div>
           )}
-          <SignIn></SignIn>
         </div>
       </div>
     </>
   );
+}
+
+export default function Login(){
+  return(
+    <Suspense fallback={<p>Loading...</p>}>
+      <LoginContent/>
+    </Suspense>
+  ) 
 }

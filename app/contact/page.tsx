@@ -5,15 +5,14 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Eczar } from "next/font/google";
 
-
-export default function Contact() {
+function ContactContent() {
   const search = useSearchParams();
 
   const [review, setReview] = useState(search?.get("content") ?? "");
   const [messageError, setMessageError] = useState(false);
 
   const [success, setSuccess] = useState(
-    search ? search.get("success") : "false",
+    search ? search.get("success") : false,
   );
 
   return (
@@ -45,10 +44,7 @@ export default function Contact() {
           </Link>
         </div>
         <div className="account">
-          <Link
-            href={`/login?previous=${usePathname()}`}
-            className="nav-link"
-          >
+          <Link href={`/login?previous=${usePathname()}`} className="nav-link">
             <button className="login">Se connecter</button>
           </Link>
           <Link href={"/sign-in"} className="nav-link">
@@ -147,5 +143,13 @@ export default function Contact() {
         </div>
       </div>
     </>
+  );
+}
+
+export default function Contact() {
+  return (
+    <Suspense fallback={<p>Loading...</p>}>
+      <ContactContent />;
+    </Suspense>
   );
 }

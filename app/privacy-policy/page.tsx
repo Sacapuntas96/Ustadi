@@ -1,10 +1,10 @@
 "use client";
 import ".././globals.css";
 import Link from "next/link";
-import { useState } from "react"
+import { Suspense, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-export default function PrivacyPolicy() {
+function PrivacyPolicyContent() {
   const [review_content, setReviewContent] = useState("");
   return (
     <>
@@ -35,18 +35,14 @@ export default function PrivacyPolicy() {
           </Link>
         </div>
         <div className="account">
-                      <Link
-              href={`/login?previous=${usePathname()}`}
-              className="nav-link"
-            >
-              <button className="login">Se connecter</button>
-            </Link>
-            <Link href={"/sign-in"} className="nav-link">
-              <button className="signin">S'inscrire</button>
-            </Link>
-            <button className="login">Poster une annonce</button>
-            <div className="profile"></div>
-
+          <Link href={`/login?previous=${usePathname()}`} className="nav-link">
+            <button className="login">Se connecter</button>
+          </Link>
+          <Link href={"/sign-in"} className="nav-link">
+            <button className="signin">S'inscrire</button>
+          </Link>
+          <button className="login">Poster une annonce</button>
+          <div className="profile"></div>
         </div>
       </div>
 
@@ -232,5 +228,13 @@ export default function PrivacyPolicy() {
         </div>
       </div>
     </>
+  );
+}
+
+export default function PrivacyPolicy() {
+  return (
+    <Suspense fallback={<p>Loading...</p>}>
+      <PrivacyPolicyContent />
+    </Suspense>
   );
 }

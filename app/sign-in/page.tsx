@@ -1,7 +1,7 @@
 "use client";
 import ".././globals.css";
 import Link from "next/link";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 const MIN_AGE = 16;
@@ -56,7 +56,7 @@ const birth_date_error = (value : string) => {
   return !value || value > MAX_BIRTH || value < MIN_BIRTH;
 };
 
-export default function Signin() {
+function SigninContent() {
   const passed_type = useSearchParams()?.get("type");
 
   const [role, setRole] = useState(passed_type || "student");
@@ -149,4 +149,12 @@ export default function Signin() {
       </div>
     </>
   );
+}
+
+export default function Signin(){
+  return(
+    <Suspense fallback={<p>Loading...</p>}>
+      <SigninContent/>
+    </Suspense>
+  )
 }

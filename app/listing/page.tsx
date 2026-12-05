@@ -1,10 +1,23 @@
 "use client";
-import { useEffectEvent, useEffect, useState, useMemo } from "react";
+import { useEffectEvent, useEffect, useState, useMemo, Suspense } from "react";
 import ".././globals.css";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-export default function Listing() {
+interface listing {
+  listing_id: number;
+  title: string;
+  publish_date: string;
+  author_id: number;
+  type: string;
+  subject: string;
+  location: string;
+  grade: string;
+  hourly_price: number;
+  description: string;
+}
+
+function ListingContent() {
   const SUBJECTS = [
     "Français",
     "Arabe",
@@ -68,7 +81,7 @@ export default function Listing() {
 
   const TYPES = ["Distanciel", "Présentiel", "Hybride"];
 
-  const [listings, setListings] = useState([]);
+  const [listings, setListings] = useState<listing[]>([]);
 
   const [subjectHover, setSubjectHover] = useState(false);
   const [gradeHover, setGradeHover] = useState(false);
@@ -80,11 +93,13 @@ export default function Listing() {
   const [selectedGrade, setSelectedGrade] = useState("");
   const [selectedType, setSelectedType] = useState("");
 
-  const [tempQuery, setTempQuery] = useState(useSearchParams()?.get("query") || "");
+  const [tempQuery, setTempQuery] = useState(
+    useSearchParams()?.get("query") || "",
+  );
   const [query, setQuery] = useState(useSearchParams()?.get("query") || "");
 
-  const [max_price, setMaxPrice] = useState(0);
-  const [min_price, setMinPrice] = useState(0);
+  const [max_price, setMaxPrice] = useState("0");
+  const [min_price, setMinPrice] = useState("0");
 
   const MAX_LISTING_PER_PAGE = 15;
   const [pageNumber, setPageNumber] = useState(1);
@@ -101,8 +116,8 @@ export default function Listing() {
     setSelectedGrade("");
     setSelectedType("");
     setSelectedLocation("");
-    setMinPrice(0);
-    setMaxPrice(0);
+    setMinPrice("0");
+    setMaxPrice("0");
     closeAll();
   };
 
@@ -111,8 +126,8 @@ export default function Listing() {
     selectedGrade.length !== 0 ||
     selectedType.length !== 0 ||
     selectedLocation.length != 0 ||
-    min_price != 0 ||
-    max_price != 0;
+    Number(min_price) != 0 ||
+    Number(max_price) != 0;
 
   useEffect(() => {
     const params = new URLSearchParams();
@@ -123,8 +138,9 @@ export default function Listing() {
     if (min_price) params.set("min_price", min_price.toString());
     if (max_price) params.set("max_price", max_price.toString());
     if (query) params.set("query", query.trim());
-    fetch(`/api/listings?${params}`).then((res) => res.json())
-    .then((data) => setListings(data));
+    fetch(`/api/listings?${params}`)
+      .then((res) => res.json())
+      .then((data) => setListings(data));
   }, [
     selectedSubject,
     selectedLocation,
@@ -165,18 +181,14 @@ export default function Listing() {
           </Link>
         </div>
         <div className="account">
-                      <Link
-              href={`/login?previous=${usePathname()}`}
-              className="nav-link"
-            >
-              <button className="login">Se connecter</button>
-            </Link>
-            <Link href={"/sign-in"} className="nav-link">
-              <button className="signin">S'inscrire</button>
-            </Link>
-            <button className="login">Poster une annonce</button>
-            <div className="profile"></div>
-
+          <Link href={`/login?previous=${usePathname()}`} className="nav-link">
+            <button className="login">Se connecter</button>
+          </Link>
+          <Link href={"/sign-in"} className="nav-link">
+            <button className="signin">S'inscrire</button>
+          </Link>
+          <button className="login">Poster une annonce</button>
+          <div className="profile"></div>
         </div>
       </div>
 
@@ -225,7 +237,7 @@ export default function Listing() {
                 setSubjectHover(next);
               }}
             >
-              <p>{selectedSubject ?? "Matière"}</p>
+              <p>{selectedSubject == "" ? "Matière" : selectedSubject}</p>
               <ul
                 className={`dropdown-menu ${subjectHover ? "open" : ""}`}
                 onMouseLeave={() => setSubjectHover(false)}
@@ -258,7 +270,7 @@ export default function Listing() {
                 setGradeHover(next);
               }}
             >
-              <p>{selectedGrade ?? "Classe"}</p>
+              <p>{selectedGrade == "" ? "Classe" : selectedGrade}</p>
               <ul
                 className={`dropdown-menu ${gradeHover ? "open" : ""}`}
                 onMouseLeave={() => setGradeHover(false)}
@@ -291,7 +303,7 @@ export default function Listing() {
                 setTypeHover(next);
               }}
             >
-              <p>{selectedType ?? "Type"}</p>
+              <p>{selectedType == "" ? "Type" : selectedType}</p>
               <ul
                 className={`dropdown-menu ${typeHover ? "open" : ""}`}
                 onMouseLeave={() => setTypeHover(false)}
@@ -323,7 +335,7 @@ export default function Listing() {
                 setLocationHover(next);
               }}
             >
-              <p>{selectedLocation ?? "Localisation"}</p>
+              <p>{selectedLocation == "" ? "Localisation" : selectedLocation}</p>
               <ul
                 className={`dropdown-menu ${locationHover ? "open" : ""}`}
                 onMouseLeave={() => setLocationHover(false)}
@@ -393,7 +405,7 @@ export default function Listing() {
               display: "flex",
               flexDirection: "column",
               justifyContent: "center",
-              alignItems: "center"
+              alignItems: "center",
             }}
           >
             {listings.length == 0 && query == "" ? (
@@ -497,7 +509,7 @@ export default function Listing() {
   );
 }
 
-function ListingCard({ element }) {
+function ListingCard({ element } : {element : listing}) {
   const [review_content, setReviewContent] = useState("");
   return (
     <Link href={`/listing-page?id=${element.listing_id}`} className="nav-link">
@@ -523,5 +535,13 @@ function ListingCard({ element }) {
         </div>
       </div>
     </Link>
+  );
+}
+
+export default function Listing() {
+  return (
+    <Suspense fallback={<p>Loading...</p>}>
+      <ListingContent />
+    </Suspense>
   );
 }
