@@ -1,4 +1,6 @@
-main = "database/main.js"
+name = "ustadi-api"
+main = "database/index.js"
+compatibility_date = "2026-11-07"
 
 [[d1_databases]]
 binding = "DB"
