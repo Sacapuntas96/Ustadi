@@ -77,8 +77,6 @@ function ListingContent() {
     "Dakhla",
   ];
 
-  const passed_subject = useSearchParams()?.get("subject");
-
   const TYPES = ["Distanciel", "Présentiel", "Hybride"];
 
   const [listings, setListings] = useState<listing[]>([]);
@@ -88,15 +86,13 @@ function ListingContent() {
   const [typeHover, setTypeHover] = useState(false);
   const [locationHover, setLocationHover] = useState(false);
 
-  const [selectedSubject, setSelectedSubject] = useState(passed_subject ?? "");
+  const [selectedSubject, setSelectedSubject] = useState("");
   const [selectedLocation, setSelectedLocation] = useState("");
   const [selectedGrade, setSelectedGrade] = useState("");
   const [selectedType, setSelectedType] = useState("");
 
-  const [tempQuery, setTempQuery] = useState(
-    useSearchParams()?.get("query") || "",
-  );
-  const [query, setQuery] = useState(useSearchParams()?.get("query") || "");
+  const [tempQuery, setTempQuery] = useState("");
+  const [query, setQuery] = useState("");
 
   const [max_price, setMaxPrice] = useState("0");
   const [min_price, setMinPrice] = useState("0");
@@ -150,6 +146,15 @@ function ListingContent() {
     max_price,
     query,
   ]);
+
+  const passed_subject = useSearchParams()?.get("subject")
+  const passed_query = useSearchParams()?.get("query")
+
+  useEffect(() => {
+      setSelectedSubject(passed_subject || "")
+      setQuery(passed_query || "")
+      setTempQuery(passed_query || "")
+  }, [passed_subject, passed_query])
 
   const [review_content, setReviewContent] = useState("");
   return (
@@ -370,9 +375,9 @@ function ListingContent() {
                   min={0}
                   max={20000}
                   value={min_price}
-                  onChange={(event) => setMinPrice(Number(event.target.value))}
+                  onChange={(event) => setMinPrice(event.target.value)}
                 />
-                <button onClick={() => setMinPrice(0)}>Réinitialiser</button>
+                <button onClick={() => setMinPrice('0')}>Réinitialiser</button>
               </div>
               <label htmlFor="">Max</label>
               <div className="price-input">
@@ -382,9 +387,9 @@ function ListingContent() {
                   min={0}
                   max={20000}
                   value={max_price}
-                  onChange={(event) => setMaxPrice(Number(event.target.value))}
+                  onChange={(event) => setMaxPrice(event.target.value)}
                 />
-                <button onClick={() => setMaxPrice(0)}>Réinitialiser</button>
+                <button onClick={() => setMaxPrice('0')}>Réinitialiser</button>
               </div>
             </div>
 

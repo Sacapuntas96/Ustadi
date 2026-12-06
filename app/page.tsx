@@ -46,6 +46,8 @@ export default function Home() {
 
   const [query, setQuery] = useState("");
 
+  const router = useRouter()
+
   return (
     <>
       <div className="header">
@@ -103,7 +105,7 @@ export default function Home() {
               type="text"
               onKeyDown={(e) => {
                 if (e.key == "Enter")
-                  useRouter().push(
+                  router.push(
                     `/listing?query=${encodeURIComponent(query)}`,
                   );
               }}
