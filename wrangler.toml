@@ -1,0 +1,6 @@
+main = "database/main.js"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ustadi"
+database_id = "c241fdae-3f70-4ee9-9087-4585ad2e6fbc"
