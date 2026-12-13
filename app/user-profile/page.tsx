@@ -1,16 +1,16 @@
 "use client";
 import { useState, useEffect } from "react";
+import { useSearchParams, usePathname } from "next/navigation";
 import ".././globals.css";
 import Link from "next/link";
 
 export default function UserProfile() {
   const [user, setUser] = useState([]);
   const [listings, setListings] = useState([]);
-  const [searchParams, setSearchParm] = useSearchParams();
   const [tutorReviews, setTutorReviews] = useState([]);
   const [review_content, setReviewContent] = useState("");
 
-  const userId = searchParams.get("id");
+  const userId = useSearchParams()?.get("id");
 
   useEffect(() => {
     fetch(`/api/tutors?id=${userId}`)
