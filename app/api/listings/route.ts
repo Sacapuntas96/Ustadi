@@ -29,7 +29,6 @@ export async function GET(req: NextRequest) {
         AND (${final_query}::text IS NULL OR title ILIKE ${final_query})
         AND (${final_min}::numeric IS NULL OR hourly_price >= ${final_min})
         AND (${final_max}::numeric IS NULL OR hourly_price <= ${final_max})
-      ORDER BY listing_id DESC
     `;
 
   return NextResponse.json(listings);

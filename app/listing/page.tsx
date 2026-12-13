@@ -100,6 +100,8 @@ function ListingContent() {
   const MAX_LISTING_PER_PAGE = 15;
   const [pageNumber, setPageNumber] = useState(1);
 
+  const [isLoading, setIsLoading] = useState(true);
+
   const closeAll = () => {
     setSubjectHover(false);
     setGradeHover(false);
@@ -137,7 +139,8 @@ function ListingContent() {
     fetch(`/api/listings?${params}`)
       .then((res) => res.json())
       .then((data) => {
-        setListings(data);
+        setListings(data)
+        setIsLoading(false);
       });
   }, [
     selectedSubject,
@@ -417,7 +420,7 @@ function ListingContent() {
               alignItems: "center",
             }}
           >
-            {listings.length == 0 && query == "" ? (
+            {isLoading ? (
               <div className="loader"></div>
             ) : (
               <div className="listing">
