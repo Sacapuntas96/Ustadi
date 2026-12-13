@@ -1,72 +1,36 @@
 import { neon } from "@neondatabase/serverless";
 import { NextResponse, NextRequest } from "next/server";
 
-export async function GET(req : NextRequest){
-    const sql = neon(process.env.DATABASE_URL!);
+export async function GET(req: NextRequest) {
+  const sql = neon(process.env.DATABASE_URL!);
 
-    const listing_id = req.nextUrl.searchParams?.get("author_id");
-      const subject = req.nextUrl.searchParams?.get("subject");
-      const location = req.nextUrl.searchParams?.get("location");
-      const grade = req.nextUrl.searchParams?.get("grade");
-      const type = req.nextUrl.searchParams?.get("type");
-      const min_price = Number(req.nextUrl.searchParams?.get("min_price")) || 0;
-      const max_price = Number(req.nextUrl.searchParams?.get("max_price")) || 0;
-      const query = req.nextUrl.searchParams?.get("query");
+  const listing_id = req.nextUrl.searchParams.get("author_id");
+  const subject = req.nextUrl.searchParams.get("subject");
+  const location = req.nextUrl.searchParams.get("location");
+  const grade = req.nextUrl.searchParams.get("grade");
+  const type = req.nextUrl.searchParams.get("type");
+  const min_price = req.nextUrl.searchParams.get("min_price");
+  const max_price = req.nextUrl.searchParams.get("max_price");
+  const query = req.nextUrl.searchParams.get("query");
 
-      interface variable_holder{
-        listing_id: string,
-        subject: string,
-        location: string,
-        grade: string,
-        type: string,
-        query?: string,
-        min_price?: number,
-        max_price?: number,
-      }
+  const final_query = query ? `%${query}%` : null;
 
-      const variables : variable_holder = {
-        listing_id: listing_id || "",
-        subject: subject || "", 
-        location: location || "",
-        grade: grade || "",
-        type: type || "",
-      };
-      let conditions = [];
+  const final_min = min_price ? (Number(min_price) == 0 ? null : Number(min_price)) : null;
+  const final_max = max_price ? (Number(max_price) == 0 ? null : Number(max_price)) : null;
 
-      let command = "SELECT * FROM listings";
-      if (
-        Object.values(variables).some((element) => element == "") ||
-        query ||
-        min_price ||
-        max_price
-      ) {
-        command = command + " WHERE ";
-      }
+  const listings = await sql`
+      SELECT listing_id, title, publish_date, author_id, type, subject, location, grade, hourly_price, description
+      FROM listings
+      WHERE (${listing_id}::int IS NULL OR author_id = ${listing_id})
+        AND (${subject}::text IS NULL OR subject = ${subject})
+        AND (${location}::text IS NULL OR location = ${location})
+        AND (${grade}::text IS NULL OR grade = ${grade})
+        AND (${type}::text IS NULL OR type = ${type})
+        AND (${final_query}::text IS NULL OR title ILIKE ${final_query})
+        AND (${final_min}::numeric IS NULL OR hourly_price >= ${final_min})
+        AND (${final_max}::numeric IS NULL OR hourly_price <= ${final_max})
+      ORDER BY listing_id DESC
+    `;
 
-      for (const [key, value] of Object.entries(variables)) {
-        if (value) {
-          conditions.push(` ${key} = ? `);
-        }
-      }
-
-      if (query) {
-        conditions.push(` title COLLATE Latin1_General_CI_AI LIKE ? `);
-        variables["query"] = "%" + query + "%";
-      }
-
-      if (min_price != 0) {
-        conditions.push(` hourly_price >= ? `);
-        variables["min_price"] = min_price;
-      }
-      if (max_price != 0) {
-        conditions.push(` hourly_price <= ? `);
-        variables["max_price"] = max_price;
-      }
-
-      command = command + conditions.join("AND");
-
-    const listings = await sql`SELECT * FROM listings;`;
-    
-
-    return NextResponse.json(listings);
+  return NextResponse.json(listings);
 }
