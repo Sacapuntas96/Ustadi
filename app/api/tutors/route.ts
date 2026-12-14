@@ -1,6 +1,5 @@
 import { neon } from "@neondatabase/serverless";
 import { NextRequest, NextResponse } from "next/server";
-import { resourceLimits } from "worker_threads";
 
 export async function GET(req: NextRequest) {
   const sql = neon(process.env.DATABASE_URL!);

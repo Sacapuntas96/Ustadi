@@ -7,39 +7,40 @@
  *   4. Responsive (tablet, mobile) and reduced motion
  */
 
-@import url("https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap");
 
 /* ==========================================================
    1. TOKENS AND BASE
    ========================================================== */
 
 :root {
-  /* greys */
-  --grey-50: #f7f8fa;
-  --grey-100: #eff1f4;
-  --grey-200: #e2e6eb;
-  --grey-300: #cdd3db;
-  --grey-400: #9aa4b2;
-  --grey-500: #6b7685;
-  --grey-600: #525d6b;
-  --grey-700: #3c4653;
-  --grey-800: #27303b;
-  --grey-900: #18202a;
+  /* Neutrals (Slate) */
+  --grey-50: #f8fafc;
+  --grey-100: #f1f5f9;
+  --grey-200: #e2e8f0;
+  --grey-300: #cbd5e1;
+  --grey-400: #94a3b8;
+  --grey-500: #64748b;
+  --grey-600: #475569;
+  --grey-700: #334155;
+  --grey-800: #1e293b;
+  --grey-900: #0f172a;
 
-  /* brand blue */
-  --primary: #1f4577;
-  --primary-hover: #17365d;
-  --primary-tint: #e9eff7;
-  --primary-line: #b9cbe3;
-  --deep: #132238;
-  --error: #b3261e;
+  /* Brand (Emerald / Teal) */
+  --primary: #0f766e;
+  --primary-hover: #115e59;
+  --primary-tint: #f0fdfa;
+  --primary-line: #99f6e4;
+  --deep: #0f172a;
+  --error: #dc2626;
 
-  /* shape and layout */
-  --radius: 6px;
-  --radius-lg: 8px;
+  /* Shape, layout & motion */
+  --radius: 8px;
+  --radius-lg: 12px;
   --header-h: 64px;
-  --gutter: clamp(20px, 8vw, 140px); /* side padding of full-width bands */
-  --fade: 0.15s ease;
+  --gutter: clamp(20px, 8vw, 140px);
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --fade: 0.25s var(--ease-smooth);
 }
 
 * {
@@ -50,19 +51,14 @@ body,
 button,
 input,
 textarea {
-  font-family:
-    "Public Sans",
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    sans-serif;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
 }
 
 body {
   margin: 0;
   padding: 0;
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.55;
   color: var(--grey-900);
   background: var(--grey-50);
   -webkit-font-smoothing: antialiased;
@@ -91,13 +87,22 @@ a.nav-link {
   font-weight: 500;
 }
 
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* ==========================================================
    2. COMMON STYLES
    ========================================================== */
 
-/* ----- Primary (blue) buttons -----
-   Same colors and hover everywhere. Size and shape are set
-   in each page section below. */
+/* ----- Primary buttons ----- */
 .signin,
 .search button,
 .search-button,
@@ -109,11 +114,13 @@ a.nav-link {
   border: 1px solid var(--primary);
   background: var(--primary);
   color: #fff;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   transition:
     background-color var(--fade),
-    border-color var(--fade);
+    border-color var(--fade),
+    transform var(--fade),
+    box-shadow var(--fade);
 }
 
 .signin:hover,
@@ -126,9 +133,22 @@ a.nav-link {
 .container > .filler form > button:hover {
   border-color: var(--primary-hover);
   background: var(--primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
 }
 
-/* ----- Header (every page except Login, Signin, ForgotPassword) ----- */
+.signin:active,
+.search button:active,
+.search-button:active,
+.tutor button:active,
+.hiw-cta:active,
+.contact-submit:active,
+.listing-page-cta:active,
+.container > .filler form > button:active {
+  transform: translateY(0);
+}
+
+/* ----- Header ----- */
 .header {
   position: sticky;
   top: 0;
@@ -138,11 +158,11 @@ a.nav-link {
   width: 100%;
   height: var(--header-h);
   padding: 0 clamp(20px, 4vw, 48px);
-  background: #fff;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--grey-200);
 }
 
-/* The logo image in the JSX is hidden; the wordmark is drawn here. */
 .header > a:first-child {
   display: flex;
   align-items: center;
@@ -157,13 +177,12 @@ a.nav-link {
 .header > a:first-child::before,
 .header > a:first-child::after {
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
 }
 
 .header > a:first-child::before {
   content: "Ustadi";
-  letter-spacing: -0.02em;
   color: var(--grey-900);
 }
 
@@ -199,12 +218,10 @@ a.nav-link {
   margin: 0;
   font-size: 14px;
   font-weight: 500;
-  line-height: 1;
   color: var(--grey-600);
   transition: color var(--fade);
 }
 
-/* underline under the hovered / current link */
 .header .button-container button::after {
   content: "";
   position: absolute;
@@ -245,7 +262,7 @@ a.nav-link {
   padding: 0 16px;
   border-radius: var(--radius);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .login {
@@ -255,15 +272,17 @@ a.nav-link {
   cursor: pointer;
   transition:
     border-color var(--fade),
-    background-color var(--fade);
+    background-color var(--fade),
+    transform var(--fade);
 }
 
 .login:hover {
-  border-color: var(--grey-500);
-  background: var(--grey-50);
+  border-color: var(--grey-400);
+  background: var(--grey-100);
+  transform: translateY(-1px);
 }
 
-/* Placeholder avatar (person silhouette) */
+/* Placeholder avatar */
 .profile {
   width: 38px;
   height: 38px;
@@ -274,20 +293,23 @@ a.nav-link {
     radial-gradient(circle at 50% 96%, var(--grey-400) 0 44%, transparent 45%),
     var(--grey-100);
   cursor: pointer;
-  transition: border-color var(--fade);
+  transition:
+    border-color var(--fade),
+    transform var(--fade);
 }
 
 .profile:hover {
-  border-color: var(--grey-500);
+  border-color: var(--primary);
+  transform: scale(1.04);
 }
 
-/* ----- Footer (every page except Login, Signin, ForgotPassword) ----- */
+/* ----- Footer ----- */
 .footer {
   width: 100%;
   margin-top: auto;
   padding: 56px var(--gutter) 0;
   background: var(--deep);
-  color: #c3cbd6;
+  color: var(--grey-300);
 }
 
 .footer-top {
@@ -303,21 +325,19 @@ a.nav-link {
 .footer h1 {
   margin: 0 0 12px;
   font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
   line-height: 1;
   color: #fff;
 }
 
 .footer h1 span {
-  color: #8fb0d9;
+  color: #5eead4;
 }
 
 .footer :focus-visible {
   outline-color: #fff;
 }
 
-/* Left column: tagline and the quick review box */
 .first-container {
   flex: 1 1 340px;
   max-width: 440px;
@@ -328,7 +348,7 @@ a.nav-link {
   max-width: 340px;
   font-size: 14px;
   line-height: 1.6;
-  color: #9aa7b8;
+  color: var(--grey-400);
 }
 
 .first-container label {
@@ -340,7 +360,7 @@ a.nav-link {
 
 .submit {
   display: flex;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--radius);
   background: rgba(255, 255, 255, 0.04);
   overflow: hidden;
@@ -348,7 +368,7 @@ a.nav-link {
 }
 
 .submit:focus-within {
-  border-color: rgba(255, 255, 255, 0.5);
+  border-color: #5eead4;
 }
 
 .first-container input[type="text"] {
@@ -363,7 +383,7 @@ a.nav-link {
 }
 
 .first-container input[type="text"]::placeholder {
-  color: #8391a4;
+  color: var(--grey-500);
 }
 
 .first-container input[type="text"]:focus-visible {
@@ -374,20 +394,19 @@ a.nav-link {
   height: 42px;
   padding: 0 16px;
   border: 0;
-  border-left: 1px solid rgba(255, 255, 255, 0.2);
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
   background: transparent;
   color: #fff;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   transition: background-color var(--fade);
 }
 
 .first-container button:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.08);
 }
 
-/* Right columns: links */
 .footer-links {
   display: flex;
   flex-wrap: wrap;
@@ -413,16 +432,18 @@ a.nav-link {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #aab5c4;
+  color: var(--grey-400);
   font-size: 14px;
   text-align: left;
   cursor: pointer;
-  transition: color var(--fade);
+  transition:
+    color var(--fade),
+    transform var(--fade);
 }
 
 .footer-column button:hover {
   color: #fff;
-  text-decoration: underline;
+  transform: translateX(3px);
 }
 
 .footer-bottom {
@@ -433,9 +454,9 @@ a.nav-link {
   max-width: 1400px;
   margin: 0 auto;
   padding: 20px 0 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
   font-size: 13px;
-  color: #8391a4;
+  color: var(--grey-500);
 }
 
 /* ==========================================================
@@ -446,33 +467,31 @@ a.nav-link {
    PAGE: Home (Home.jsx)
    ---------------------------------------------------------- */
 
-/* Hero with search */
 .hero {
   width: 100%;
   padding: 72px var(--gutter) 64px;
   text-align: center;
   background: #fff;
   border-bottom: 1px solid var(--grey-200);
+  animation: pageFadeIn 0.5s var(--ease-smooth);
 }
 
 .hero h1 {
   max-width: 640px;
   margin: 0 auto;
-  font-size: clamp(28px, 3.4vw, 40px);
+  font-size: clamp(28px, 3.4vw, 38px);
   font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
-/* "idéal" is wrapped in a span in the JSX; keep it the same color */
 .hero h1 span {
-  color: inherit;
+  color: var(--primary);
 }
 
 .hero > p {
   max-width: 460px;
   margin: 16px auto 0;
-  font-size: 17px;
+  font-size: 16px;
   color: var(--grey-600);
 }
 
@@ -511,7 +530,7 @@ a.nav-link {
   padding: 0 16px;
   border: 0;
   background: transparent;
-  font-size: 16px;
+  font-size: 15px;
   text-align: left;
   color: var(--grey-900);
 }
@@ -529,7 +548,6 @@ a.nav-link {
   font-size: 15px;
 }
 
-/* Subject chips */
 .subjects {
   display: flex;
   flex-wrap: wrap;
@@ -542,7 +560,7 @@ a.nav-link {
   content: "Matières";
   flex-basis: 100%;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--grey-500);
 }
 
@@ -562,16 +580,17 @@ a.nav-link {
   transition:
     background-color var(--fade),
     border-color var(--fade),
-    color var(--fade);
+    color var(--fade),
+    transform var(--fade);
 }
 
 .subjects button:hover {
   border-color: var(--primary-line);
   background: var(--primary-tint);
   color: var(--primary);
+  transform: translateY(-1px);
 }
 
-/* "Nous recrutons" band */
 .tutor {
   display: flex;
   flex-direction: column;
@@ -588,7 +607,6 @@ a.nav-link {
   margin: 0;
   font-size: clamp(22px, 2.4vw, 28px);
   font-weight: 600;
-  letter-spacing: -0.01em;
   line-height: 1.25;
 }
 
@@ -610,7 +628,6 @@ a.nav-link {
   font-size: 15px;
 }
 
-/* "Comment ça marche": intro on the left, numbered steps on the right */
 .how-it-works {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
@@ -621,15 +638,14 @@ a.nav-link {
 .hiw-intro {
   align-self: start;
   position: sticky;
-  top: calc(var(--header-h) + 24px); /* stay below the sticky header */
+  top: calc(var(--header-h) + 24px);
 }
 
 .hiw-intro h2 {
   margin: 0 0 12px;
   font-size: clamp(24px, 2.6vw, 30px);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .hiw-intro p {
@@ -666,7 +682,6 @@ a.nav-link {
   padding-bottom: 0;
 }
 
-/* number */
 .hiw-step::before {
   content: counter(hiw);
   display: flex;
@@ -678,11 +693,20 @@ a.nav-link {
   border-radius: 50%;
   background: var(--primary-tint);
   color: var(--primary);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
+  transition:
+    background-color var(--fade),
+    color var(--fade),
+    transform var(--fade);
 }
 
-/* line down to the next step */
+.hiw-step:hover::before {
+  background: var(--primary);
+  color: #fff;
+  transform: scale(1.06);
+}
+
 .hiw-step:not(:last-child)::after {
   content: "";
   position: absolute;
@@ -695,9 +719,9 @@ a.nav-link {
 
 .hiw-step h3 {
   margin: 10px 0 6px;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .hiw-step p {
@@ -720,9 +744,9 @@ a.nav-link {
   background: #fff;
   border: 1px solid var(--grey-200);
   border-radius: var(--radius-lg);
+  animation: pageFadeIn 0.4s var(--ease-smooth);
 }
 
-/* Title and search bar */
 .listing-search {
   display: flex;
   flex-direction: column;
@@ -734,8 +758,7 @@ a.nav-link {
   margin: 0;
   font-size: 24px;
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .listing-search h1 + p {
@@ -779,7 +802,6 @@ a.nav-link {
   font-size: 14px;
 }
 
-/* Filters on the left, results on the right */
 .listing-content {
   display: flex;
   align-items: stretch;
@@ -826,7 +848,7 @@ a.nav-link {
 }
 
 .dropdown:hover {
-  border-color: var(--grey-500);
+  border-color: var(--grey-400);
 }
 
 .dropdown.active {
@@ -848,6 +870,7 @@ a.nav-link {
   content: "▾";
   font-size: 10px;
   color: var(--grey-400);
+  transition: transform var(--fade);
 }
 
 .dropdown.active p::after {
@@ -869,17 +892,20 @@ a.nav-link {
   background: #fff;
   border: 1px solid var(--grey-300);
   border-radius: var(--radius);
-  box-shadow: 0 8px 24px -8px rgba(19, 34, 56, 0.25);
+  box-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.2);
   opacity: 0;
   visibility: hidden;
+  transform: translateY(-6px) scale(0.98);
   transition:
-    opacity 0.12s ease,
-    visibility 0.12s ease;
+    opacity 0.2s var(--ease-smooth),
+    transform 0.2s var(--ease-smooth),
+    visibility 0.2s;
 }
 
 .dropdown-menu.open {
   opacity: 1;
   visibility: visible;
+  transform: translateY(0) scale(1);
 }
 
 .dropdown-menu::-webkit-scrollbar {
@@ -899,13 +925,14 @@ a.nav-link {
   width: 100%;
   padding: 8px 10px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--grey-700);
   font-size: 13px;
   line-height: 1.3;
   text-align: left;
   cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
 .dropdown-menu li button:hover {
@@ -957,6 +984,7 @@ a.nav-link {
   color: var(--grey-700);
   font-size: 12px;
   cursor: pointer;
+  transition: background-color var(--fade);
 }
 
 .price-input button:hover {
@@ -972,7 +1000,7 @@ a.nav-link {
   background: #fff;
   color: var(--grey-700);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   transition:
     border-color var(--fade),
@@ -1005,7 +1033,6 @@ a.nav-link {
   display: flex;
 }
 
-/* Listing card. Also used on UserProfile.jsx (.profile-listings). */
 .posting {
   display: flex;
   flex: 1;
@@ -1020,12 +1047,14 @@ a.nav-link {
   cursor: pointer;
   transition:
     border-color var(--fade),
-    box-shadow var(--fade);
+    box-shadow var(--fade),
+    transform var(--fade);
 }
 
 .posting:hover {
   border-color: var(--primary-line);
-  box-shadow: 0 4px 14px -6px rgba(19, 34, 56, 0.2);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.14);
 }
 
 .posting h3,
@@ -1074,10 +1103,9 @@ a.nav-link {
   text-align: right;
 }
 
-/* first row is the price */
 .posting div h5:first-of-type span:last-child {
-  color: var(--grey-900);
-  font-weight: 700;
+  color: var(--primary);
+  font-weight: 600;
 }
 
 .page-button {
@@ -1096,22 +1124,23 @@ a.nav-link {
   background: #fff;
   color: var(--grey-800);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   transition:
     border-color var(--fade),
-    color var(--fade);
+    color var(--fade),
+    transform var(--fade);
 }
 
 .page-button button:hover {
   border-color: var(--primary);
   color: var(--primary);
+  transform: translateY(-1px);
 }
 
 /* ----------------------------------------------------------
    PAGES: Listing detail (ListingPage.jsx) and
           Teacher profile (UserProfile.jsx)
-   They share the same two-column layout.
    ---------------------------------------------------------- */
 
 .listing-page-container {
@@ -1119,6 +1148,7 @@ a.nav-link {
   width: min(1100px, 100%);
   margin: 0 auto;
   padding: 40px 24px 80px;
+  animation: pageFadeIn 0.4s var(--ease-smooth);
 }
 
 .listing-page-back {
@@ -1128,11 +1158,14 @@ a.nav-link {
   font-weight: 500;
   color: var(--grey-600);
   text-decoration: none;
+  transition:
+    color var(--fade),
+    transform var(--fade);
 }
 
 .listing-page-back:hover {
   color: var(--primary);
-  text-decoration: underline;
+  transform: translateX(-3px);
 }
 
 .listing-page-grid {
@@ -1149,7 +1182,6 @@ a.nav-link {
   border-radius: var(--radius-lg);
 }
 
-/* Main column */
 .listing-page-content {
   padding: 32px;
 }
@@ -1165,7 +1197,6 @@ a.nav-link {
   margin: 0;
   font-size: clamp(22px, 2.6vw, 28px);
   font-weight: 600;
-  letter-spacing: -0.015em;
   line-height: 1.25;
 }
 
@@ -1181,10 +1212,10 @@ a.nav-link {
   align-items: center;
   height: 28px;
   padding: 0 10px;
-  background: var(--grey-100);
-  border: 1px solid var(--grey-200);
-  border-radius: 4px;
-  color: var(--grey-700);
+  background: var(--primary-tint);
+  border: 1px solid var(--primary-line);
+  border-radius: 6px;
+  color: var(--primary);
   font-size: 13px;
   font-weight: 500;
 }
@@ -1192,7 +1223,7 @@ a.nav-link {
 .listing-page-details {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1px; /* the grey background shows through as thin dividers */
+  gap: 1px;
   margin: 0;
   background: var(--grey-200);
   border: 1px solid var(--grey-200);
@@ -1243,7 +1274,6 @@ a.nav-link {
   color: var(--grey-500);
 }
 
-/* Side column: price and contact button */
 .listing-page-side {
   position: sticky;
   top: calc(var(--header-h) + 24px);
@@ -1261,13 +1291,11 @@ a.nav-link {
   margin: 0 0 16px;
   font-size: 26px;
   font-weight: 600;
-  letter-spacing: -0.01em;
 }
 
 .listing-page-price span {
   font-size: 14px;
   font-weight: 400;
-  letter-spacing: 0;
   color: var(--grey-500);
 }
 
@@ -1285,12 +1313,10 @@ a.nav-link {
   color: var(--grey-600);
 }
 
-/* ListingPage.jsx sets an inline color on this link, so !important is needed */
 .listing-page-note .nav-link {
   color: var(--primary) !important;
 }
 
-/* Teacher profile header and their listings */
 .profile-head {
   display: flex;
   align-items: center;
@@ -1331,6 +1357,7 @@ a.nav-link {
   width: 100%;
   padding: 56px clamp(16px, 6vw, 80px) 80px;
   background: var(--grey-50);
+  animation: pageFadeIn 0.4s var(--ease-smooth);
 }
 
 .contact-container {
@@ -1342,7 +1369,6 @@ a.nav-link {
   border-radius: var(--radius-lg);
 }
 
-/* small "Contact" label in the JSX, not shown */
 .contact-eyebrow {
   display: none;
 }
@@ -1351,8 +1377,7 @@ a.nav-link {
   margin: 0;
   font-size: 26px;
   font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .contact-intro {
@@ -1430,6 +1455,7 @@ a.nav-link {
   width: min(720px, calc(100% - 48px));
   margin: 0 auto;
   padding: 56px 0 80px;
+  animation: pageFadeIn 0.4s var(--ease-smooth);
 }
 
 .get-help-content > h2 {
@@ -1438,16 +1464,14 @@ a.nav-link {
   border-top: 1px solid var(--grey-200);
   font-size: 18px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
-/* the first heading is the page title */
 .get-help-content > h2:first-of-type {
   margin-top: 0;
   padding-top: 0;
   border-top: 0;
   font-size: 26px;
-  letter-spacing: -0.015em;
 }
 
 .get-help-content > p {
@@ -1471,13 +1495,13 @@ a.nav-link {
   margin: 0 auto;
   padding: 56px 0 80px;
   color: var(--grey-700);
+  animation: pageFadeIn 0.4s var(--ease-smooth);
 }
 
 .policy h1 {
   margin: 0 0 8px;
   font-size: 28px;
   font-weight: 600;
-  letter-spacing: -0.015em;
   color: var(--grey-900);
 }
 
@@ -1513,7 +1537,6 @@ a.nav-link {
 /* ----------------------------------------------------------
    PAGES: Login (Login.jsx), Signin (Signin.jsx),
           Forgot password (ForgotPassword.jsx)
-   Split screen: photo on the left, form on the right.
    ---------------------------------------------------------- */
 
 .container:has(> .landscape) {
@@ -1525,7 +1548,6 @@ a.nav-link {
   overflow: hidden;
 }
 
-/* Left side: photo with a dark overlay */
 .container > .landscape {
   position: relative;
   display: flex;
@@ -1541,7 +1563,7 @@ a.nav-link {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: rgba(19, 34, 56, 0.62);
+  background: rgba(15, 23, 42, 0.68);
 }
 
 .container > .landscape > * {
@@ -1557,14 +1579,11 @@ a.nav-link {
 .container > .landscape h1 {
   margin: 0;
   font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
   line-height: 1;
   color: #fff;
 }
 
-/* Slogan at the bottom. order: 1 puts it after the logo link in the flex
-   column, so the logo stays at the top and margin-top: auto pushes the slogan down. */
 .container > .landscape::before {
   content: "Le bon professeur\A Au bon prix";
   order: 1;
@@ -1575,11 +1594,10 @@ a.nav-link {
   white-space: pre-line;
   font-size: 22px;
   font-weight: 500;
-  line-height: 1.3;
+  line-height: 1.35;
   color: #fff;
 }
 
-/* Right side: form */
 .container > .filler {
   justify-content: center;
   align-items: center;
@@ -1599,6 +1617,7 @@ a.nav-link {
   width: 100%;
   max-width: 380px;
   margin: auto;
+  animation: pageFadeIn 0.45s var(--ease-smooth);
 }
 
 .container > .filler form > label,
@@ -1616,7 +1635,6 @@ a.nav-link {
   min-width: 0;
 }
 
-/* two fields side by side (first/last name, passwords) */
 .container > .filler form > div:has(> .field) {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1652,8 +1670,6 @@ a.nav-link {
   border-color: var(--error);
 }
 
-/* Two-option toggle (account type, login method, username / e-mail).
-   Base style is the active option. */
 .container > .filler .selection {
   display: inline-flex;
   gap: 2px;
@@ -1667,17 +1683,19 @@ a.nav-link {
 .container > .filler .selection button {
   padding: 6px 12px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: #fff;
-  box-shadow: 0 1px 2px rgba(19, 34, 56, 0.12);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
   color: var(--grey-900);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
+  transition:
+    background-color var(--fade),
+    color var(--fade),
+    box-shadow var(--fade);
 }
 
-/* Inactive option. Login and Signin set aria-pressed="false". ForgotPassword
-   puts the class "selected" on the inactive button (names are swapped there). */
 .container > .filler .selection button.selected,
 .container > .filler .selection button[aria-pressed="false"] {
   background: transparent;
@@ -1690,7 +1708,6 @@ a.nav-link {
   color: var(--grey-900);
 }
 
-/* Submit button (colors come from the shared primary button rule) */
 .container > .filler form > button {
   width: 100%;
   height: 44px;
@@ -1714,13 +1731,13 @@ a.nav-link {
 
 /* Loader */
 .loader {
-  width: 60px;
-  height: 60px;
+  width: 56px;
+  height: 56px;
   border-radius: 999px;
-  background-color: white;
-  border: 8px solid var(--grey-300);
-  border-top: 8px solid var(--deep);
-  animation: spin 0.6s linear infinite;
+  background-color: #fff;
+  border: 6px solid var(--grey-200);
+  border-top: 6px solid var(--primary);
+  animation: spin 0.7s cubic-bezier(0.5, 0.1, 0.5, 0.9) infinite;
 }
 
 @keyframes spin {
@@ -1732,7 +1749,6 @@ a.nav-link {
   }
 }
 
-/* "Mot de passe oublié ?" / "Pas de compte ?" links */
 .container > .filler form .nav-link {
   width: fit-content;
 }
@@ -1762,17 +1778,19 @@ a.nav-link {
   padding: 16px 24px;
   box-sizing: border-box;
 
-  background: linear-gradient(135deg, #eaffea, #d6f7d4);
-  border: 1px solid #a8dc9f;
-  border-radius: 14px;
-  box-shadow: 0 12px 30px rgba(38, 92, 44, 0.18);
+  background: linear-gradient(135deg, #f0fdfa, #ccfbf1);
+  border: 1px solid #5eead4;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 30px rgba(15, 118, 110, 0.16);
 
   font-family: inherit;
   font-size: 14px;
-  font-weight: 600;
-  color: #1f5b2a;
+  font-weight: 500;
+  color: #115e59;
 
-  animation: confirmation-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards, confirmation-out 0.35s cubic-bezier(0.22, 1, 0.36, 1) 5s forwards;
+  animation:
+    confirmation-in 0.35s var(--ease-smooth) forwards,
+    confirmation-out 0.35s var(--ease-smooth) 5s forwards;
 }
 
 .signing-confirmation__icon {
@@ -1781,10 +1799,10 @@ a.nav-link {
   flex: 0 0 28px;
   height: 28px;
   border-radius: 50%;
-  background: #4caf50;
+  background: var(--primary);
   color: #fff;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .signing-confirmation__text {
@@ -1796,7 +1814,7 @@ a.nav-link {
   margin-top: 2px;
   font-size: 12px;
   font-weight: 400;
-  color: #3f7b48;
+  color: var(--primary);
 }
 
 @keyframes confirmation-in {
@@ -1821,19 +1839,12 @@ a.nav-link {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .signing-confirmation {
-    animation: none;
-  }
-}
-
 /* ==========================================================
    4. RESPONSIVE AND REDUCED MOTION
    ========================================================== */
 
 /* ----- Tablet ----- */
 @media (max-width: 900px) {
-  /* Common: header wraps, nav goes on its own row */
   .header {
     flex-wrap: wrap;
     height: auto;
@@ -1854,17 +1865,14 @@ a.nav-link {
     overflow-x: auto;
   }
 
-  /* the container clips overflow, so keep the underline inside it */
   .header .button-container button::after {
     bottom: 0;
   }
 
-  /* Common: footer */
   .footer {
     padding: 48px 20px 0;
   }
 
-  /* Home */
   .hero {
     padding: 48px 20px 40px;
   }
@@ -1882,7 +1890,6 @@ a.nav-link {
     position: static;
   }
 
-  /* Listings */
   .listing-container {
     width: calc(100% - 24px);
     margin: 24px auto 56px;
@@ -1929,7 +1936,6 @@ a.nav-link {
     padding: 20px;
   }
 
-  /* Listing detail and profile: price box goes first */
   .listing-page-grid {
     grid-template-columns: 1fr;
   }
@@ -1939,7 +1945,6 @@ a.nav-link {
     order: -1;
   }
 
-  /* Login, Signin, ForgotPassword: photo becomes a short banner */
   .container:has(> .landscape) {
     grid-template-columns: 1fr;
     grid-template-rows: 160px 1fr;
@@ -1960,7 +1965,6 @@ a.nav-link {
 
 /* ----- Mobile ----- */
 @media (max-width: 600px) {
-  /* Home */
   .hero h1 {
     font-size: 26px;
   }
@@ -1992,7 +1996,6 @@ a.nav-link {
     font-size: 22px;
   }
 
-  /* Listings */
   .listing-search h1 {
     font-size: 22px;
   }
@@ -2029,9 +2032,7 @@ a.nav-link {
     padding: 16px;
   }
 
-  /* Listing detail and profile */
   .listing-page-container {
-
     padding: 24px 16px 56px;
   }
 
@@ -2039,7 +2040,6 @@ a.nav-link {
     padding: 24px 20px;
   }
 
-  /* Contact */
   .contact-content {
     padding: 32px 16px 56px;
   }
@@ -2052,13 +2052,11 @@ a.nav-link {
     flex: 1;
   }
 
-  /* Help and Privacy */
   .policy h1,
   .get-help-content > h2:first-of-type {
     font-size: 24px;
   }
 
-  /* Login, Signin, ForgotPassword */
   .container > .filler {
     padding: 28px 20px;
   }
@@ -2071,7 +2069,10 @@ a.nav-link {
 
 /* ----- Reduced motion ----- */
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
     transition: none !important;
   }
 }

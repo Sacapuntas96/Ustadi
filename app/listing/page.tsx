@@ -79,6 +79,9 @@ function ListingContent() {
 
   const TYPES = ["Distanciel", "Présentiel", "Hybride"];
 
+  const passed_subject = useSearchParams()?.get("subject");
+  const passed_query = useSearchParams()?.get("query");
+
   const [listings, setListings] = useState<listing[]>([]);
 
   const [subjectHover, setSubjectHover] = useState(false);
@@ -86,16 +89,19 @@ function ListingContent() {
   const [typeHover, setTypeHover] = useState(false);
   const [locationHover, setLocationHover] = useState(false);
 
-  const [selectedSubject, setSelectedSubject] = useState("");
+  const [selectedSubject, setSelectedSubject] = useState(passed_subject || "");
   const [selectedLocation, setSelectedLocation] = useState("");
   const [selectedGrade, setSelectedGrade] = useState("");
   const [selectedType, setSelectedType] = useState("");
 
-  const [tempQuery, setTempQuery] = useState("");
-  const [query, setQuery] = useState("");
+  const [tempQuery, setTempQuery] = useState(passed_query || "");
+  const [query, setQuery] = useState(passed_query || "");
 
   const [max_price, setMaxPrice] = useState("0");
   const [min_price, setMinPrice] = useState("0");
+
+  const [temp_max, setTempMax] = useState("0");
+  const [temp_min, setTempMin] = useState("0");
 
   const MAX_LISTING_PER_PAGE = 15;
   const [pageNumber, setPageNumber] = useState(1);
@@ -116,6 +122,8 @@ function ListingContent() {
     setSelectedLocation("");
     setMinPrice("0");
     setMaxPrice("0");
+    setTempMax("0");
+    setTempMin("0");
     closeAll();
   };
 
@@ -125,10 +133,11 @@ function ListingContent() {
     selectedType.length !== 0 ||
     selectedLocation.length != 0 ||
     Number(min_price) != 0 ||
-    Number(max_price) != 0;
+    Number(max_price) != 0 ||
+    Number(temp_max) != 0 ||
+    Number(temp_min) != 0;
 
   useEffect(() => {
-    setIsLoading(true);
     const params = new URLSearchParams();
     if (selectedSubject) params.set("subject", selectedSubject);
     if (selectedLocation) params.set("location", selectedLocation);
@@ -140,7 +149,7 @@ function ListingContent() {
     fetch(`/api/listings?${params}`)
       .then((res) => res.json())
       .then((data) => {
-        setListings(data)
+        setListings(data);
         setIsLoading(false);
       });
   }, [
@@ -153,22 +162,11 @@ function ListingContent() {
     query,
   ]);
 
-  const passed_subject = useSearchParams()?.get("subject");
-  const passed_query = useSearchParams()?.get("query");
-
-  useEffect(() => {
-    setSelectedSubject(passed_subject || "");
-    setQuery(passed_query || "");
-    setTempQuery(passed_query || "");
-  }, [passed_subject, passed_query]);
-
   const [review_content, setReviewContent] = useState("");
   return (
     <>
       <div className="header">
-        <Link href={"/"}>
-          <img src="main.html" alt="" />
-        </Link>
+        <Link href={"/"}></Link>
         <div className="button-container">
           <Link href={"/"} className="nav-link">
             <button>
@@ -196,7 +194,7 @@ function ListingContent() {
             <button className="login">Se connecter</button>
           </Link>
           <Link href={"/sign-in"} className="nav-link">
-            <button className="signin">S'inscrire</button>
+            <button className="signin">S&apos;inscrire</button>
           </Link>
           <button className="login">Poster une annonce</button>
           <div className="profile"></div>
@@ -231,6 +229,8 @@ function ListingContent() {
               onClick={() => {
                 setQuery(tempQuery);
                 setPageNumber(1);
+                setMaxPrice(temp_max);
+                setMinPrice(min_price);
               }}
             >
               Recherche
@@ -261,6 +261,7 @@ function ListingContent() {
                       onClick={() => {
                         setSelectedSubject(subject);
                         setSubjectHover(false);
+                        setIsLoading(true);
                         if (selectedSubject == subject) {
                           setSelectedSubject("");
                         }
@@ -294,6 +295,7 @@ function ListingContent() {
                       onClick={() => {
                         setSelectedGrade(grade);
                         setGradeHover(false);
+                        setIsLoading(true);
                         if (selectedGrade == grade) {
                           setSelectedGrade("");
                         }
@@ -327,6 +329,7 @@ function ListingContent() {
                       onClick={() => {
                         setSelectedType(type);
                         setTypeHover(false);
+                        setIsLoading(true);
                         if (selectedType == type) {
                           setSelectedType("");
                         }
@@ -363,6 +366,7 @@ function ListingContent() {
                       onClick={() => {
                         setSelectedLocation(location);
                         setLocationHover(false);
+                        setIsLoading(true);
                         if (selectedLocation == location) {
                           setSelectedLocation("");
                         }
@@ -382,10 +386,15 @@ function ListingContent() {
                   placeholder="0"
                   min={0}
                   max={20000}
-                  value={min_price}
-                  onChange={(event) => setMinPrice(event.target.value)}
+                  value={temp_min}
+                  onChange={(event) => setTempMin(event.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key == "Enter") {
+                      setMinPrice(temp_min);
+                    }
+                  }}
                 />
-                <button onClick={() => setMinPrice("0")}>Réinitialiser</button>
+                <button onClick={() => setTempMin("0")}>Réinitialiser</button>
               </div>
               <label htmlFor="">Max</label>
               <div className="price-input">
@@ -394,10 +403,15 @@ function ListingContent() {
                   placeholder="0"
                   min={0}
                   max={20000}
-                  value={max_price}
-                  onChange={(event) => setMaxPrice(event.target.value)}
+                  value={temp_max}
+                  onChange={(event) => setTempMax(event.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key == "Enter") {
+                      setMaxPrice(temp_max);
+                    }
+                  }}
                 />
-                <button onClick={() => setMaxPrice("0")}>Réinitialiser</button>
+                <button onClick={() => setTempMax("0")}>Réinitialiser</button>
               </div>
             </div>
 
@@ -500,7 +514,7 @@ function ListingContent() {
             <div className="footer-column">
               <h2>Assistance</h2>
               <Link href={"/get-help"} className="nav-link">
-                <button>Obtenir de l'aide</button>
+                <button>Obtenir de l&apos;aide</button>
               </Link>
               <button>Comment ça marche</button>
             </div>
@@ -523,7 +537,6 @@ function ListingContent() {
 }
 
 function ListingCard({ element }: { element: listing }) {
-  const [review_content, setReviewContent] = useState("");
   return (
     <Link href={`/listing-page?id=${element.listing_id}`} className="nav-link">
       <div className="posting">
