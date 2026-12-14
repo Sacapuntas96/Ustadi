@@ -100,6 +100,8 @@ function ListingContent() {
   const MAX_LISTING_PER_PAGE = 15;
   const [pageNumber, setPageNumber] = useState(1);
 
+  const [isLoading, setIsLoading] = useState(false);
+
   const closeAll = () => {
     setSubjectHover(false);
     setGradeHover(false);
@@ -126,6 +128,7 @@ function ListingContent() {
     Number(max_price) != 0;
 
   useEffect(() => {
+    setIsLoading(true);
     const params = new URLSearchParams();
     if (selectedSubject) params.set("subject", selectedSubject);
     if (selectedLocation) params.set("location", selectedLocation);
@@ -136,7 +139,11 @@ function ListingContent() {
     if (query) params.set("query", query.trim());
     fetch(`/api/listings?${params}`)
       .then((res) => res.json())
-      .then((data) => setListings(data));
+      .then((data) => {
+        console.log(data);
+        setIsLoading(false);
+        setListings(data)}
+      );
   }, [
     selectedSubject,
     selectedLocation,
