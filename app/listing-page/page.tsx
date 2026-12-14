@@ -1,24 +1,50 @@
 "use client";
-import { useState, useEffect, useMemo, memo } from "react";
+import { useState, useEffect, useMemo, memo, Suspense } from "react";
 import ".././globals.css";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Island_Moments } from "next/font/google";
 
-export default function ListingPage() {
-  const [listingData, setListingData] = useState({});
-  const [publisherData, setPublisherData] = useState({});
+export function ListingPageContent() {
+  interface listing_data {
+    author_id?: number;
+    description?: string;
+    grade?: string;
+    hourly_price?: number;
+    listing_id?: number;
+    location?: string;
+    publish_date?: string;
+    subject?: string;
+    title?: string;
+    type?: string;
+  }
 
+  interface user_data {
+    last_name?: string;
+    first_name?: string;
+  }
+
+  const [isLoading, setIsLoading] = useState(true);
+
+  const [listingData, setListingData] = useState<listing_data>({});
+  const [publisherData, setPublisherData] = useState<user_data>({});
+
+  const user_id = useSearchParams()?.get("id");
+  if (!user_id) return;
   useEffect(() => {
-    fetch(`/api/listing-page?id=${useSearchParams?().get("id")}`)
+    fetch(`/api/listing-page?id=${user_id}`)
       .then((res) => res.json())
-      .then((value) => setListingData(...value));
-  }, []);
+      .then((data) => {
+        setListingData(data[0]);
+        setIsLoading(false);
+      });
+  }, [user_id]);
 
   useEffect(() => {
     if (!listingData.author_id) return;
     fetch(`/api/tutors?id=${listingData.author_id}`)
       .then((res) => res.json())
-      .then((value) => setPublisherData(...value));
+      .then((value) => setPublisherData(value[0]));
   }, [listingData]);
 
   const [review_content, setReviewContent] = useState("");
@@ -51,18 +77,14 @@ export default function ListingPage() {
           </Link>
         </div>
         <div className="account">
-                      <Link
-              href={`/login?previous=${usePathname()}`}
-              className="nav-link"
-            >
-              <button className="login">Se connecter</button>
-            </Link>
-            <Link href={"/sign-in"} className="nav-link">
-              <button className="signin">S'inscrire</button>
-            </Link>
-            <button className="login">Poster une annonce</button>
-            <div className="profile"></div>
-
+          <Link href={`/login?previous=${usePathname()}`} className="nav-link">
+            <button className="login">Se connecter</button>
+          </Link>
+          <Link href={"/sign-in"} className="nav-link">
+            <button className="signin">S'inscrire</button>
+          </Link>
+          <button className="login">Poster une annonce</button>
+          <div className="profile"></div>
         </div>
       </div>
 
@@ -74,62 +96,70 @@ export default function ListingPage() {
         {listingData && (
           <div className="listing-page-grid">
             <article className="listing-page-content">
-              <p className="listing-page-eyebrow">{listingData.subject}</p>
-              <h1>{listingData.title}</h1>
+              {isLoading ? (
+                <div className="loader"></div>
+              ) : (
+                <>
+                  <p className="listing-page-eyebrow">{listingData.subject}</p>
+                  <h1>{listingData.title}</h1>
 
-              <div className="listing-page-tags">
-                <span className="listing-tag">{listingData.grade}</span>
-                <span className="listing-tag">{listingData.type}</span>
-                <span className="listing-tag">{listingData.location}</span>
-              </div>
+                  <div className="listing-page-tags">
+                    <span className="listing-tag">{listingData.grade}</span>
+                    <span className="listing-tag">{listingData.type}</span>
+                    <span className="listing-tag">{listingData.location}</span>
+                  </div>
 
-              <dl className="listing-page-details">
-                <div>
-                  <dt>Matière</dt>
-                  <dd>{listingData.subject}</dd>
-                </div>
-                <div>
-                  <dt>Niveau</dt>
-                  <dd>{listingData.grade}</dd>
-                </div>
-                <div>
-                  <dt>Ville</dt>
-                  <dd>{listingData.location}</dd>
-                </div>
-                <div>
-                  <dt>Type de cours</dt>
-                  <dd>{listingData.type}</dd>
-                </div>
-                <div>
-                  <dt>Publiée le</dt>
-                  <dd>
-                    {new Date(listingData.publish_date).toLocaleDateString(
-                      "fr-FR",
-                      {
-                        dateStyle: "long",
-                      },
+                  <dl className="listing-page-details">
+                    <div>
+                      <dt>Matière</dt>
+                      <dd>{listingData.subject}</dd>
+                    </div>
+                    <div>
+                      <dt>Niveau</dt>
+                      <dd>{listingData.grade}</dd>
+                    </div>
+                    <div>
+                      <dt>Ville</dt>
+                      <dd>{listingData.location}</dd>
+                    </div>
+                    <div>
+                      <dt>Type de cours</dt>
+                      <dd>{listingData.type}</dd>
+                    </div>
+                    <div>
+                      <dt>Publiée le</dt>
+                      <dd>
+                        {new Date(
+                          listingData.publish_date
+                            ? listingData.publish_date
+                            : "",
+                        ).toLocaleDateString("fr-FR", {
+                          dateStyle: "long",
+                        })}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Identifiant d'annonce</dt>
+                      <dd>{listingData.listing_id}</dd>
+                    </div>
+                  </dl>
+
+                  <section className="listing-page-description">
+                    <h2>Description</h2>
+                    {listingData.description ? (
+                      <p>{listingData.description}</p>
+                    ) : (
+                      <p className="listing-page-description-empty">
+                        Aucune description fournie.
+                      </p>
                     )}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Identifiant d'annonce</dt>
-                  <dd>{listingData.listing_id}</dd>
-                </div>
-              </dl>
-
-              <section className="listing-page-description">
-                <h2>Description</h2>
-                {"listingData.description" ? (
-                  <p>{listingData.description}</p>
-                ) : (
-                  <p className="listing-page-description-empty">
-                    Aucune description fournie.
-                  </p>
-                )}
-              </section>
+                  </section>
+                </>
+              )}
             </article>
 
             <aside className="listing-page-side">
+              {isLoading ? (<div className="loader"></div>) : (<>
               <p className="listing-page-side-label">Tarif</p>
               <p className="listing-page-price">
                 {listingData.hourly_price} DH<span> / heure</span>
@@ -146,10 +176,10 @@ export default function ListingPage() {
                   style={{ color: "#ff8f3c", fontWeight: 600 }}
                   href={`/user-profile?id=${listingData.author_id}`}
                 >
-                  {publisherData.last_name ?? "(aucun nom de famille fourni)"}{" "}
+                  {publisherData.last_name ?? ""}{" "}
                   {publisherData.first_name}
                 </Link>
-              </p>
+              </p></>)}
             </aside>
           </div>
         )}
@@ -202,5 +232,13 @@ export default function ListingPage() {
         </div>
       </div>
     </>
+  );
+}
+
+export default function ListingPage() {
+  return (
+    <Suspense fallback={<p>Loading...</p>}>
+      <ListingPageContent />
+    </Suspense>
   );
 }

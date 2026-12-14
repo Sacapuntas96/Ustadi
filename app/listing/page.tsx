@@ -1,8 +1,8 @@
 "use client";
-import { useEffectEvent, useEffect, useState, useMemo, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
 import ".././globals.css";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
 interface listing {
   listing_id: number;
@@ -100,7 +100,7 @@ function ListingContent() {
   const MAX_LISTING_PER_PAGE = 15;
   const [pageNumber, setPageNumber] = useState(1);
 
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   const closeAll = () => {
     setSubjectHover(false);
@@ -140,10 +140,9 @@ function ListingContent() {
     fetch(`/api/listings?${params}`)
       .then((res) => res.json())
       .then((data) => {
-        console.log(data);
+        setListings(data)
         setIsLoading(false);
-        setListings(data)}
-      );
+      });
   }, [
     selectedSubject,
     selectedLocation,
@@ -154,14 +153,14 @@ function ListingContent() {
     query,
   ]);
 
-  const passed_subject = useSearchParams()?.get("subject")
-  const passed_query = useSearchParams()?.get("query")
+  const passed_subject = useSearchParams()?.get("subject");
+  const passed_query = useSearchParams()?.get("query");
 
   useEffect(() => {
-      setSelectedSubject(passed_subject || "")
-      setQuery(passed_query || "")
-      setTempQuery(passed_query || "")
-  }, [passed_subject, passed_query])
+    setSelectedSubject(passed_subject || "");
+    setQuery(passed_query || "");
+    setTempQuery(passed_query || "");
+  }, [passed_subject, passed_query]);
 
   const [review_content, setReviewContent] = useState("");
   return (
@@ -347,7 +346,9 @@ function ListingContent() {
                 setLocationHover(next);
               }}
             >
-              <p>{selectedLocation == "" ? "Localisation" : selectedLocation}</p>
+              <p>
+                {selectedLocation == "" ? "Localisation" : selectedLocation}
+              </p>
               <ul
                 className={`dropdown-menu ${locationHover ? "open" : ""}`}
                 onMouseLeave={() => setLocationHover(false)}
@@ -384,7 +385,7 @@ function ListingContent() {
                   value={min_price}
                   onChange={(event) => setMinPrice(event.target.value)}
                 />
-                <button onClick={() => setMinPrice('0')}>Réinitialiser</button>
+                <button onClick={() => setMinPrice("0")}>Réinitialiser</button>
               </div>
               <label htmlFor="">Max</label>
               <div className="price-input">
@@ -396,7 +397,7 @@ function ListingContent() {
                   value={max_price}
                   onChange={(event) => setMaxPrice(event.target.value)}
                 />
-                <button onClick={() => setMaxPrice('0')}>Réinitialiser</button>
+                <button onClick={() => setMaxPrice("0")}>Réinitialiser</button>
               </div>
             </div>
 
@@ -420,7 +421,7 @@ function ListingContent() {
               alignItems: "center",
             }}
           >
-            {listings.length == 0 && query == "" ? (
+            {isLoading ? (
               <div className="loader"></div>
             ) : (
               <div className="listing">
@@ -521,7 +522,7 @@ function ListingContent() {
   );
 }
 
-function ListingCard({ element } : {element : listing}) {
+function ListingCard({ element }: { element: listing }) {
   const [review_content, setReviewContent] = useState("");
   return (
     <Link href={`/listing-page?id=${element.listing_id}`} className="nav-link">
