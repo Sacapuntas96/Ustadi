@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import "../globals.css";import Link from "next/link";
+import "../../globals.css";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 export default function Home() {
