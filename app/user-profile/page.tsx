@@ -12,16 +12,30 @@ export default function UserProfile() {
     main_grade?: string,
     bio?: string,
     age?: number,
-    account_creation_date?: string
+    account_creation_date?: Date
   }
 
-  interface review_date{
+  interface review_data{
     content?: string,
+    review_id?: number,
   }
+
+  interface listing {
+  listing_id: number;
+  title: string;
+  publish_date: string;
+  author_id: number;
+  type: string;
+  subject: string;
+  location: string;
+  grade: string;
+  hourly_price: number;
+  description: string;
+}
 
   const [user, setUser] = useState<user_data>({});
-  const [listings, setListings] = useState([]);
-  const [tutorReviews, setTutorReviews] = useState<review_date[]>([]);
+  const [listings, setListings] = useState<listing[]>([]);
+  const [tutorReviews, setTutorReviews] = useState<review_data[]>([]);
 
   const [review_content, setReviewContent] = useState("");
 
@@ -238,7 +252,7 @@ export default function UserProfile() {
             <div className="footer-column">
               <h2>Assistance</h2>
               <Link href={"/get-help"} className="nav-link">
-                <button>Obtenir de l'aide</button>
+                <button>Obtenir de l&apos;aide</button>
               </Link>
               <button>Comment ça marche</button>
             </div>
