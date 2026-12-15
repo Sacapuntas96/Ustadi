@@ -45,19 +45,19 @@ export default function UserProfile() {
     fetch(`/api/tutors?id=${userId}`)
       .then((res) => res.json())
       .then((value) => setUser(value[0]));
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
     fetch(`/api/listings?author_id=${userId}`)
       .then((res) => res.json())
       .then((value) => setListings(value));
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
     fetch(`/api/tutor-reviews?id=${userId}`)
       .then((res) => res.json())
       .then((value) => setTutorReviews(value));
-  }, []);
+  }, [userId]);
 
   return (
     <>
