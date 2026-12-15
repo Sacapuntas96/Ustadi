@@ -1,8 +1,8 @@
 "use client";
-import ".././globals.css";
+import "./globals.css";
 import { Suspense, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 interface errors {
   identifier?: boolean;
@@ -10,6 +10,8 @@ interface errors {
 }
 
 function LoginContent() {
+  const router = useRouter();
+
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
 
@@ -75,7 +77,7 @@ function LoginContent() {
     setErrors(newErrors);
 
     if (!Object.values(newErrors).some((element) => element == true)) {
-      useRouter().push(prevousPage);
+      router.push(prevousPage);
     }
   };
 
@@ -101,10 +103,10 @@ function LoginContent() {
   );
 }
 
-export default function Login(){
-  return(
+export default function Login() {
+  return (
     <Suspense fallback={<p>Loading...</p>}>
-      <LoginContent/>
+      <LoginContent />
     </Suspense>
-  ) 
+  );
 }

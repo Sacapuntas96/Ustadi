@@ -1,17 +1,15 @@
 "use client";
 import { useState } from "react";
-import ".././globals.css";
+import "./globals.css";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 
 export default function GetHelp() {
   const [review_content, setReviewContent] = useState("");
   return (
     <>
       <div className="header">
-        <Link href={"/"}>
-          
-        </Link>
+        <Link href={"/"}></Link>
         <div className="button-container">
           <Link href={"/"} className="nav-link">
             <button>
@@ -35,18 +33,14 @@ export default function GetHelp() {
           </Link>
         </div>
         <div className="account">
-                      <Link
-              href={`/login?previous=${usePathname()}`}
-              className="nav-link"
-            >
-              <button className="login">Se connecter</button>
-            </Link>
-            <Link href={"/sign-in"} className="nav-link">
-              <button className="signin">S'inscrire</button>
-            </Link>
-            <button className="login">Poster une annonce</button>
-            <div className="profile"></div>
-
+          <Link href={`/login?previous=${usePathname()}`} className="nav-link">
+            <button className="login">Se connecter</button>
+          </Link>
+          <Link href={"/sign-in"} className="nav-link">
+            <button className="signin">S&apos;inscrire</button>
+          </Link>
+          <button className="login">Poster une annonce</button>
+          <div className="profile"></div>
         </div>
       </div>
 
@@ -169,7 +163,7 @@ export default function GetHelp() {
             <div className="footer-column">
               <h2>Assistance</h2>
               <Link href={"/get-help"} className="nav-link">
-                <button>Obtenir de l'aide</button>
+                <button>Obtenir de l&apos;aide</button>
               </Link>
               <button>Comment ça marche</button>
             </div>

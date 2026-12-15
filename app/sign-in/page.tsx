@@ -1,12 +1,12 @@
 "use client";
-import ".././globals.css";
+import "./globals.css";
 import Link from "next/link";
 import { Suspense, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 const MIN_AGE = 16;
 
-const years_ago = (years : number) => {
+const years_ago = (years: number) => {
   const d = new Date();
   d.setFullYear(d.getFullYear() - years);
   return d.toLocaleDateString("en-CA");
@@ -15,7 +15,7 @@ const years_ago = (years : number) => {
 const MAX_BIRTH = years_ago(MIN_AGE);
 const MIN_BIRTH = years_ago(100);
 
-const name_error = (name : string) => {
+const name_error = (name: string) => {
   const n = name.trim();
 
   return (
@@ -26,37 +26,39 @@ const name_error = (name : string) => {
   );
 };
 
-const normalizePhone = (phone : string) => {
-    let p = phone.replace(/[\s.-]/g, "");
+const normalizePhone = (phone: string) => {
+  let p = phone.replace(/[\s.-]/g, "");
 
-    if (p.startsWith("+212")) {
-      p = "0" + p.slice(4);
-    } else if (p.startsWith("00212")) {
-      p = "0" + p.slice(5);
-    } else if (p.startsWith("212")) {
-      p = "0" + p.slice(3);
-    }
+  if (p.startsWith("+212")) {
+    p = "0" + p.slice(4);
+  } else if (p.startsWith("00212")) {
+    p = "0" + p.slice(5);
+  } else if (p.startsWith("212")) {
+    p = "0" + p.slice(3);
+  }
 
-    return p;
-  };
+  return p;
+};
 
-const phone_error = (phone : string) => {
+const phone_error = (phone: string) => {
   return !/^0[5-7]\d{8}$/.test(normalizePhone(phone));
 };
 
-const email_error = (mail : string) => {
+const email_error = (mail: string) => {
   return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail.trim());
 };
 
-const password_error = (pass : string) => {
+const password_error = (pass: string) => {
   return pass.length < 8 || !/\d/.test(pass) || !/[A-Za-z]/.test(pass);
 };
 
-const birth_date_error = (value : string) => {
+const birth_date_error = (value: string) => {
   return !value || value > MAX_BIRTH || value < MIN_BIRTH;
 };
 
 function SigninContent() {
+  const router = useRouter();
+
   const passed_type = useSearchParams()?.get("type");
 
   const [role, setRole] = useState(passed_type || "student");
@@ -71,11 +73,11 @@ function SigninContent() {
 
   const [availabilityError, setAvailabilityError] = useState(false);
 
-  const phone_error = (phone : string) => {
+  const phone_error = (phone: string) => {
     return !/^0[5-7]\d{8}$/.test(normalizePhone(phone));
   };
 
-  const handleSubmit = async (e : Event) => {
+  const handleSubmit = async (e: Event) => {
     e.preventDefault();
 
     const newErrors = {
@@ -127,7 +129,7 @@ function SigninContent() {
 
       if (!res.ok) throw new Error("Registration failed");
 
-      useRouter().push("/login?signed_in=true");
+      router.push("/login?signed_in=true");
     } catch (err) {
       setAvailabilityError(true);
     }
@@ -143,18 +145,16 @@ function SigninContent() {
             </h1>
           </Link>
         </div>
-        <div className="filler">
-
-        </div>
+        <div className="filler"></div>
       </div>
     </>
   );
 }
 
-export default function Signin(){
-  return(
+export default function Signin() {
+  return (
     <Suspense fallback={<p>Loading...</p>}>
-      <SigninContent/>
+      <SigninContent />
     </Suspense>
-  )
+  );
 }

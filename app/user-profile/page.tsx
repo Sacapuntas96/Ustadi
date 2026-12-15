@@ -1,13 +1,28 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useSearchParams, usePathname } from "next/navigation";
-import ".././globals.css";
+import "./globals.css";
 import Link from "next/link";
 
 export default function UserProfile() {
-  const [user, setUser] = useState([]);
+  interface user_data {
+    last_name?: string,
+    first_name?: string,
+    main_subject?: string,
+    main_grade?: string,
+    bio?: string,
+    age?: number,
+    account_creation_date?: string
+  }
+
+  interface review_date{
+    content?: string,
+  }
+
+  const [user, setUser] = useState<user_data>({});
   const [listings, setListings] = useState([]);
-  const [tutorReviews, setTutorReviews] = useState([]);
+  const [tutorReviews, setTutorReviews] = useState<review_date[]>([]);
+
   const [review_content, setReviewContent] = useState("");
 
   const userId = useSearchParams()?.get("id");
@@ -15,7 +30,7 @@ export default function UserProfile() {
   useEffect(() => {
     fetch(`/api/tutors?id=${userId}`)
       .then((res) => res.json())
-      .then((value) => setUser(...value));
+      .then((value) => setUser(value[0]));
   }, []);
 
   useEffect(() => {
@@ -33,9 +48,7 @@ export default function UserProfile() {
   return (
     <>
       <div className="header">
-        <Link href={"/"}>
-          
-        </Link>
+        <Link href={"/"}></Link>
         <div className="button-container">
           <Link href={"/"} className="nav-link">
             <button>
@@ -59,18 +72,14 @@ export default function UserProfile() {
           </Link>
         </div>
         <div className="account">
-                      <Link
-              href={`/login?previous=${usePathname()}`}
-              className="nav-link"
-            >
-              <button className="login">Se connecter</button>
-            </Link>
-            <Link href={"/sign-in"} className="nav-link">
-              <button className="signin">S'inscrire</button>
-            </Link>
-            <button className="login">Poster une annonce</button>
-            <div className="profile"></div>
-
+          <Link href={`/login?previous=${usePathname()}`} className="nav-link">
+            <button className="login">Se connecter</button>
+          </Link>
+          <Link href={"/sign-in"} className="nav-link">
+            <button className="signin">S&apos;inscrire</button>
+          </Link>
+          <button className="login">Poster une annonce</button>
+          <div className="profile"></div>
         </div>
       </div>
 

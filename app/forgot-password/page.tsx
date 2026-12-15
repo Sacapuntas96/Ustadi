@@ -1,8 +1,7 @@
 "use client";
-import { useState, useTransition } from "react";
-import ".././globals.css";
+import { useState } from "react";
+import "./globals.css";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 export default function ForgotPassword() {
   const [is_verificating, setIsVerificating] = useState(false);

@@ -1,9 +1,8 @@
 "use client";
-import { useState, useEffect, useMemo, memo, Suspense } from "react";
-import ".././globals.css";
+import { useState, useEffect, Suspense } from "react";
+import "./globals.css";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Island_Moments } from "next/font/google";
+import { usePathname, useSearchParams } from "next/navigation";
 
 export function ListingPageContent() {
   interface listing_data {
@@ -30,8 +29,9 @@ export function ListingPageContent() {
   const [publisherData, setPublisherData] = useState<user_data>({});
 
   const user_id = useSearchParams()?.get("id");
-  if (!user_id) return;
+
   useEffect(() => {
+    if (!user_id) return;
     fetch(`/api/listing-page?id=${user_id}`)
       .then((res) => res.json())
       .then((data) => {
@@ -51,9 +51,7 @@ export function ListingPageContent() {
   return (
     <>
       <div className="header">
-        <Link href={"/"}>
-          
-        </Link>
+        <Link href={"/"}></Link>
         <div className="button-container">
           <Link href={"/"} className="nav-link">
             <button>
@@ -81,7 +79,7 @@ export function ListingPageContent() {
             <button className="login">Se connecter</button>
           </Link>
           <Link href={"/sign-in"} className="nav-link">
-            <button className="signin">S'inscrire</button>
+            <button className="signin">S&apos;inscrire</button>
           </Link>
           <button className="login">Poster une annonce</button>
           <div className="profile"></div>
@@ -139,7 +137,7 @@ export function ListingPageContent() {
                       </dd>
                     </div>
                     <div>
-                      <dt>Identifiant d'annonce</dt>
+                      <dt>Identifiant d&apos;annonce</dt>
                       <dd>{listingData.listing_id}</dd>
                     </div>
                   </dl>
@@ -159,27 +157,31 @@ export function ListingPageContent() {
             </article>
 
             <aside className="listing-page-side">
-              {isLoading ? (<div className="loader"></div>) : (<>
-              <p className="listing-page-side-label">Tarif</p>
-              <p className="listing-page-price">
-                {listingData.hourly_price} DH<span> / heure</span>
-              </p>
-              <Link href={`/user-profile?id=${listingData.author_id}`}>
-                <button className="listing-page-cta">
-                  Contacter le professeur
-                </button>
-              </Link>
-              <p className="listing-page-note">
-                Annonce publiée par le professeur{" "}
-                <Link
-                  className="nav-link"
-                  style={{ color: "#ff8f3c", fontWeight: 600 }}
-                  href={`/user-profile?id=${listingData.author_id}`}
-                >
-                  {publisherData.last_name ?? ""}{" "}
-                  {publisherData.first_name}
-                </Link>
-              </p></>)}
+              {isLoading ? (
+                <div className="loader"></div>
+              ) : (
+                <>
+                  <p className="listing-page-side-label">Tarif</p>
+                  <p className="listing-page-price">
+                    {listingData.hourly_price} DH<span> / heure</span>
+                  </p>
+                  <Link href={`/user-profile?id=${listingData.author_id}`}>
+                    <button className="listing-page-cta">
+                      Contacter le professeur
+                    </button>
+                  </Link>
+                  <p className="listing-page-note">
+                    Annonce publiée par le professeur{" "}
+                    <Link
+                      className="nav-link"
+                      style={{ color: "#ff8f3c", fontWeight: 600 }}
+                      href={`/user-profile?id=${listingData.author_id}`}
+                    >
+                      {publisherData.last_name ?? ""} {publisherData.first_name}
+                    </Link>
+                  </p>
+                </>
+              )}
             </aside>
           </div>
         )}
@@ -213,7 +215,7 @@ export function ListingPageContent() {
             <div className="footer-column">
               <h2>Assistance</h2>
               <Link href={"/get-help"} className="nav-link">
-                <button>Obtenir de l'aide</button>
+                <button>Obtenir de l&apos;aide</button>
               </Link>
               <button>Comment ça marche</button>
             </div>
