@@ -52,7 +52,7 @@ export default function Home() {
     <>
       <div className="header">
         <Link href={"/"}>
-          <img alt="" />
+
         </Link>
         <div className="button-container">
           <Link href={"/"} className="nav-link">

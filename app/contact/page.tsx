@@ -3,7 +3,6 @@ import { Suspense, useState } from "react";
 import ".././globals.css";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Eczar } from "next/font/google";
 
 function ContactContent() {
   const search = useSearchParams();
@@ -11,16 +10,14 @@ function ContactContent() {
   const [review, setReview] = useState(search?.get("content") ?? "");
   const [messageError, setMessageError] = useState(false);
 
-  const [success, setSuccess] = useState(
-    search ? search.get("success") : false,
-  );
+  const success = search ? search.get("success") : false;
+
+  const router = useRouter();
 
   return (
     <>
       <div className="header">
-        <Link href={"/"}>
-          <img src="main.html" alt="" />
-        </Link>
+        <Link href={"/"}></Link>
         <div className="button-container">
           <Link href={"/"} className="nav-link">
             <button>
@@ -48,7 +45,7 @@ function ContactContent() {
             <button className="login">Se connecter</button>
           </Link>
           <Link href={"/sign-in"} className="nav-link">
-            <button className="signin">S'inscrire</button>
+            <button className="signin">S&apos;inscrire</button>
           </Link>
           <button className="login">Poster une annonce</button>
           <div className="profile"></div>
@@ -65,7 +62,7 @@ function ContactContent() {
           <h1>Contactez nous</h1>
           <p className="contact-intro">
             Une question, une suggestion ? Dites-nous ce que vous pensez
-            d'Ustadi, nous lisons chaque message.
+            d&apos;Ustadi, nous lisons chaque message.
           </p>
 
           <Suspense fallback={<p>Chargement...</p>}>
@@ -76,7 +73,7 @@ function ContactContent() {
                 if (review.length >= 15) {
                   fetch(`/api/reviews?content=${review}`);
                   setMessageError(false);
-                  useRouter().push("/contact?success=true");
+                  router.push("/contact?success=true");
                   e.preventDefault();
                 } else {
                   setMessageError(true);
@@ -96,7 +93,7 @@ function ContactContent() {
               />
               {messageError && (
                 <p className="error">
-                  L'avis doit faire au moins 15 caractères
+                  L&apos;avis doit faire au moins 15 caractères
                 </p>
               )}
               <div className="contact-actions">
@@ -124,7 +121,7 @@ function ContactContent() {
             <div className="footer-column">
               <h2>Assistance</h2>
               <Link href={"/get-help"} className="nav-link">
-                <button>Obtenir de l'aide</button>
+                <button>Obtenir de l&apos;aide</button>
               </Link>
               <button>Comment ça marche</button>
             </div>

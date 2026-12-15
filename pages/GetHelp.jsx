@@ -7,7 +7,7 @@ export default function GetHelp() {
     <div>
       <div className="header">
         <Link href={"/"}>
-          <img src="main.html" alt="" />
+          
         </Link>
         <div className="button-container">
           <Link href={"/"} className="nav-link">

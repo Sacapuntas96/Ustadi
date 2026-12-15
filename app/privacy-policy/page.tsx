@@ -10,7 +10,7 @@ function PrivacyPolicyContent() {
     <>
       <div className="header">
         <Link href={"/"}>
-          <img src="main.html" alt="" />
+          
         </Link>
         <div className="button-container">
           <Link href={"/"} className="nav-link">

@@ -1355,6 +1355,7 @@ a.nav-link {
 
 .contact-content {
   width: 100%;
+  min-height: 700px;
   padding: 56px clamp(16px, 6vw, 80px) 80px;
   background: var(--grey-50);
   animation: pageFadeIn 0.4s var(--ease-smooth);
