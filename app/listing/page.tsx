@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState, Suspense } from "react";
-import "./globals.css";
-import Link from "next/link";
+import "../globals.css";import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
 interface listing {

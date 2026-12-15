@@ -1,8 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useSearchParams, usePathname } from "next/navigation";
-import "./globals.css";
-import Link from "next/link";
+import "../globals.css";import Link from "next/link";
 
 export default function UserProfile() {
   interface user_data {

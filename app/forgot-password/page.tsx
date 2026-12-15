@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
-import "./globals.css";
-import Link from "next/link";
+import "../globals.css";import Link from "next/link";
 
 export default function ForgotPassword() {
   const [is_verificating, setIsVerificating] = useState(false);

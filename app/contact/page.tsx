@@ -1,7 +1,6 @@
 "use client";
 import { Suspense, useState } from "react";
-import "./globals.css";
-import Link from "next/link";
+import "../globals.css";import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 function ContactContent() {

@@ -1,6 +1,5 @@
 import { useState } from "react";
-import "./globals.css";
-
+import "../globals.css";
 export default function GetHelp() {
   const [review_content, setReviewContent] = useState("");
   return (
