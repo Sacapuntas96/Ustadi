@@ -146,7 +146,7 @@ function SigninContent() {
     }
 
     setSubmitting(false);
-    router.push("/login?signed_in=true");
+    router.push("/auth/login?signed_in=true");
     router.refresh();
   };
 

@@ -7,6 +7,10 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     if (body.role == "tutor") {
+      const results = await sql`SELECT (password) FROM neon_auth.account WHERE email = ${body.email};`;
+
+      const password_hash = results[0].password
+      
       await sql` 
             INSERT INTO public.tutors (
             tutor_id,
@@ -32,14 +36,16 @@ export async function POST(req: NextRequest) {
             first_name,
             email,
             last_name,
-            birth_date
+            birth_date,
+            phone_number
             )
             VALUES(
         ${body.userId},
           ${body.firstName},
           ${body.email},
           ${body.lastName},
-          ${body.birthDate})`;
+          ${body.birthDate},
+          ${body.phoneNumber})`;
 
       return NextResponse.json({ ok: true }, { status: 201 });
     }
