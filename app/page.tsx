@@ -82,7 +82,7 @@ export default function Home() {
             <button className="login">Se connecter</button>
           </Link>
           <Link href={"/sign-in"} className="nav-link">
-            <button className="signin">S'inscrire</button>
+            <button className="signin">S&apos;inscrire</button>
           </Link>
           <button className="login">Poster une annonce</button>
           <button className="profile"></button>
@@ -188,7 +188,7 @@ export default function Home() {
             <div className="footer-column">
               <h2>Assistance</h2>
               <Link href={"/get-help"} className="nav-link">
-                <button>Obtenir de l'aide</button>
+                <button>Obtenir de l&apos;aide</button>
               </Link>
               <button>Comment ça marche</button>
             </div>
