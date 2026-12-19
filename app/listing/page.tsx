@@ -18,6 +18,8 @@ interface listing {
 }
 
 function ListingContent() {
+
+  const pathname = usePathname()
   const SUBJECTS = [
     "Français",
     "Arabe",
@@ -190,7 +192,7 @@ function ListingContent() {
           </Link>
         </div>
         <div className="account">
-          <Link href={`/auth/login?previous=${usePathname()}`} className="nav-link">
+          <Link href={`/auth/login?previous=${pathname}`} className="nav-link">
             <button className="login">Se connecter</button>
           </Link>
           <Link href={"/auth/sign-in"} className="nav-link">

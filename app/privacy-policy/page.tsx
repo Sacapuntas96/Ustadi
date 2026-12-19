@@ -5,6 +5,7 @@ import { Suspense, useState } from "react";
 import { usePathname } from "next/navigation";
 
 function PrivacyPolicyContent() {
+  const pathname = usePathname()
   const [review_content, setReviewContent] = useState("");
   return (
     <>
@@ -33,7 +34,7 @@ function PrivacyPolicyContent() {
           </Link>
         </div>
         <div className="account">
-          <Link href={`/auth/login?previous=${usePathname()}`} className="nav-link">
+          <Link href={`/auth/login?previous=${pathname}`} className="nav-link">
             <button className="login">Se connecter</button>
           </Link>
           <Link href={"/auth/sign-in"} className="nav-link">

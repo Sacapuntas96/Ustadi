@@ -1,10 +1,10 @@
 "use client";
 import { Suspense, useState } from "react";
-
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 function ContactContent() {
+  const pathname = usePathname()
   const search = useSearchParams();
 
   const [review, setReview] = useState(search?.get("content") ?? "");
@@ -41,7 +41,10 @@ function ContactContent() {
           </Link>
         </div>
         <div className="account">
-          <Link href={`/auth/login?previous=${usePathname()}`} className="nav-link">
+          <Link
+            href={`/auth/login?previous=${pathname}`}
+            className="nav-link"
+          >
             <button className="login">Se connecter</button>
           </Link>
           <Link href={"/auth/sign-in"} className="nav-link">

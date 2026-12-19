@@ -23,6 +23,8 @@ export function ListingPageContent() {
     first_name?: string;
   }
 
+  const pathname = usePathname()
+
   const [isLoading, setIsLoading] = useState(true);
 
   const [listingData, setListingData] = useState<listing_data>({});
@@ -75,7 +77,7 @@ export function ListingPageContent() {
           </Link>
         </div>
         <div className="account">
-          <Link href={`/auth/login?previous=${usePathname()}`} className="nav-link">
+          <Link href={`/auth/login?previous=${pathname}`} className="nav-link">
             <button className="login">Se connecter</button>
           </Link>
           <Link href={"/auth/sign-in"} className="nav-link">
