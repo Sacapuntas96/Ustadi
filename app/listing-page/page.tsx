@@ -25,17 +25,16 @@ export function ListingPageContent() {
 
   const pathname = usePathname()
 
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
 
   const [listingData, setListingData] = useState<listing_data>({});
   const [publisherData, setPublisherData] = useState<user_data>({});
 
   const searchParams = useSearchParams();
-  const id = searchParams.get("id");
+  const id = searchParams?.get("id");
 
   useEffect(() => {
     if (!id) {
-      setIsLoading(false);
       return;
     }
 
