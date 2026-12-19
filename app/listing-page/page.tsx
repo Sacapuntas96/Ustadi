@@ -30,17 +30,22 @@ export function ListingPageContent() {
   const [listingData, setListingData] = useState<listing_data>({});
   const [publisherData, setPublisherData] = useState<user_data>({});
 
-  const user_id = useSearchParams()?.get("id");
+  const searchParams = useSearchParams();
+  const id = searchParams.get("id");
 
   useEffect(() => {
-    if (!user_id) return;
-    fetch(`/api/listing-page?id=${user_id}`)
+    if (!id) {
+      setIsLoading(false);
+      return;
+    }
+
+    fetch(`/api/listing-page?id=${id}`)
       .then((res) => res.json())
       .then((data) => {
         setListingData(data[0]);
         setIsLoading(false);
       });
-  }, [user_id]);
+  }, [id]);
 
   useEffect(() => {
     if (!listingData.author_id) return;
