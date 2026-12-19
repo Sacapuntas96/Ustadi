@@ -27,7 +27,7 @@ const name_error = (name: string) => {
   );
 };
 
-const normalizePhone = (phone: string) => {
+const normalizePhone: (phone: string) => string = (phone: string) => {
   let p = phone.replace(/[\s.-]/g, "");
 
   if (p.startsWith("+212")) {
@@ -122,7 +122,7 @@ function SigninContent() {
 
     // Optional: send extra profile fields to your own API route to save in your DB
     if (data?.user?.id) {
-      const profileRes = await fetch("/api/sign-in", {
+      const profileRes = await fetch("/api/sign-up", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -283,8 +283,8 @@ function SigninContent() {
             {submitting ? "Signing up..." : "Sign Up"}
           </button>
 
-          <Link href="/login" className="nav-link">
-            <p>Already have an account? Log in</p>
+          <Link href="/auth/login" className="nav-link">
+            <p>Tu as déjà un compte ? Connecte-toi</p>
           </Link>
         </form>
       </div>

@@ -5,4 +5,5 @@ export async function POST(req : NextRequest){
     const sql = neon(process.env.DATABASE_URL!);
 
     const content = req.nextUrl.searchParams.get("content");
+
 }

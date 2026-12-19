@@ -103,7 +103,7 @@ a.nav-link {
    ========================================================== */
 
 /* ----- Primary buttons ----- */
-.signin,
+.signup,
 .search button,
 .search-button,
 .tutor button,
@@ -123,7 +123,7 @@ a.nav-link {
     box-shadow var(--fade);
 }
 
-.signin:hover,
+.signup:hover,
 .search button:hover,
 .search-button:hover,
 .tutor button:hover,
@@ -137,7 +137,7 @@ a.nav-link {
   box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
 }
 
-.signin:active,
+.signup:active,
 .search button:active,
 .search-button:active,
 .tutor button:active,
@@ -256,7 +256,7 @@ a.nav-link {
   display: flex;
 }
 
-.signin,
+.signup,
 .login {
   height: 38px;
   padding: 0 16px;
@@ -1763,7 +1763,7 @@ a.nav-link {
   text-decoration: underline;
 }
 
-.signing-confirmation {
+.signup-confirmation {
   position: absolute;
   top: 50px;
   left: 50%;
@@ -1794,7 +1794,7 @@ a.nav-link {
     confirmation-out 0.35s var(--ease-smooth) 5s forwards;
 }
 
-.signing-confirmation__icon {
+.signup-confirmation__icon {
   display: grid;
   place-items: center;
   flex: 0 0 28px;
@@ -1806,11 +1806,11 @@ a.nav-link {
   font-weight: 600;
 }
 
-.signing-confirmation__text {
+.signup-confirmation__text {
   line-height: 1.4;
 }
 
-.signing-confirmation__text small {
+.signup-confirmation__text small {
   display: block;
   margin-top: 2px;
   font-size: 12px;
@@ -1838,6 +1838,40 @@ a.nav-link {
     opacity: 0;
     transform: translate(-50%, -10px) scale(0.95);
   }
+}
+
+.missing-user-container {
+  min-height: 100dvh;
+  width: 100%;
+  padding: 2rem 1.5rem;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  gap: 0.75rem;
+}
+
+.missing-user-container h1 {
+  font-size: clamp(3rem, 12vw, 9.375rem);
+  line-height: 1;
+  margin: 0;
+}
+
+.missing-user-container h2 {
+  margin: 0;
+  font-size: clamp(1.125rem, 3vw, 2.1875rem);
+  font-weight: 500;
+  max-width: 36ch;
+}
+
+.missing-user-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 /* ==========================================================

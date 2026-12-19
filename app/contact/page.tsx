@@ -41,11 +41,11 @@ function ContactContent() {
           </Link>
         </div>
         <div className="account">
-          <Link href={`/login?previous=${usePathname()}`} className="nav-link">
+          <Link href={`/auth/login?previous=${usePathname()}`} className="nav-link">
             <button className="login">Se connecter</button>
           </Link>
-          <Link href={"/sign-in"} className="nav-link">
-            <button className="signin">S&apos;inscrire</button>
+          <Link href={"/auth/sign-in"} className="nav-link">
+            <button className="signup">S&apos;inscrire</button>
           </Link>
           <button className="login">Poster une annonce</button>
           <div className="profile"></div>

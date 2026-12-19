@@ -6,54 +6,27 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth/client";
 
 interface errors {
-  identifier?: boolean;
+  email?: boolean;
   password?: boolean;
+  confirm?: boolean;
 }
 
-function LoginContent() {
+export function LoginContent() {
   const router = useRouter();
 
-  const [identifier, setIdentifier] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const [loginType, setLoginType] = useState("Adresse e-mail");
-
   const [errors, setErrors] = useState<errors>({});
-  const [errorMessage, setErrorMessage] = useState("E-mail invalide");
+  const [authError, setAuthError] = useState("");
 
-  const [hasSignedIn, setHasSignedIn] = useState(
-    useSearchParams()?.get("signed_in") || "",
-  );
+  const [submitting, setSubmitting] = useState(false);
 
-  const [prevousPage, setPreviousPage] = useState(
-    useSearchParams()?.get("previous") || "",
-  );
+  const [role, setRole] = useState("student");
 
-  const handle_error = (type: string) => {
-    if (type == "Numéro de téléphone") {
-      setErrorMessage("Numéro de téléphone invalide");
-    } else {
-      setErrorMessage("E-mail invalide");
-    }
-  };
+  const hasSignedUp = useSearchParams()?.get("signed_in") || "";
 
-  const normalizePhone = (phone: string) => {
-    let p = phone.replace(/[\s.-]/g, "");
-
-    if (p.startsWith("+212")) {
-      p = "0" + p.slice(4);
-    } else if (p.startsWith("00212")) {
-      p = "0" + p.slice(5);
-    } else if (p.startsWith("212")) {
-      p = "0" + p.slice(3);
-    }
-
-    return p;
-  };
-
-  const phone_error = (phone: string) => {
-    return !/^0[5-7]\d{8}$/.test(normalizePhone(phone));
-  };
+  const prevousPage = useSearchParams()?.get("previous") || "/";
 
   const email_error = (mail: string) => {
     return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail.trim());
@@ -63,22 +36,44 @@ function LoginContent() {
     return pass.length < 8;
   };
 
-  const clearError = (field: keyof errors) => {
-    setErrors({ ...errors, [field]: false });
+  const clearError = () => {
+    setErrors({
+      email: false,
+      password: false,
+    });
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setAuthError("");
+    clearError();
     const newErrors = {
-      identifier:
-        loginType == "Numéro de téléphone"
-          ? phone_error(identifier)
-          : email_error(identifier),
+      email: email_error(email),
       password: password_error(password),
     };
     setErrors(newErrors);
 
     if (!Object.values(newErrors).some((element) => element == true)) {
-      router.push(prevousPage);
+      setSubmitting(true);
+      try {
+        const { data, error } = await authClient.signIn.email({
+          email: email.trim(),
+          password,
+          rememberMe: true,
+        });
+
+        if (error) {
+          setAuthError(error.message || "Identifiants incorrectes");
+          setSubmitting(false);
+          return;
+        }
+
+        router.push(prevousPage);
+        router.refresh();
+      } catch (err) {
+        setAuthError("Identifiants incorrectes");
+        setSubmitting(false);
+      }
     }
   };
 
@@ -93,8 +88,63 @@ function LoginContent() {
           </Link>
         </div>
         <div className="filler">
-          {hasSignedIn && (
-            <div className="signing-confirmation">
+          <form onSubmit={(e) => handleSubmit(e)} noValidate>
+            <div className="selection" role="group" aria-label="Role">
+              <button
+                type="button"
+                aria-pressed={role === "student"}
+                onClick={() => setRole("student")}
+              >
+                Étudiant
+              </button>
+              <button
+                type="button"
+                aria-pressed={role === "tutor"}
+                onClick={() => setRole("tutor")}
+              >
+                Tuteur
+              </button>
+            </div>
+
+            <div className="field">
+              <label htmlFor="email">Email</label>
+              <input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+              {errors.email && (
+                <p className="error">Addresse E-mail invalide</p>
+              )}
+            </div>
+
+            <div className="field">
+              <label htmlFor="password">Mot de passe</label>
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              {errors.password && (
+                <p className="error">
+                  Mot de passe doit contenir au moins 8 caractères
+                </p>
+              )}
+            </div>
+
+            {authError && <p className="error">{authError}</p>}
+
+            <button type="submit" disabled={submitting}>
+              {submitting ? "Connexion..." : "Se connecter"}
+            </button>
+            <Link href={"/auth/sign-up"} className="nav-link"><p>Tu n&apos;as pas encore de compte ?</p></Link>
+          </form>
+          {hasSignedUp && (
+            <div className="signup-confirmation">
               <p>Votre compte a été créé avec succès</p>
             </div>
           )}

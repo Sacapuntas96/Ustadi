@@ -190,11 +190,11 @@ function ListingContent() {
           </Link>
         </div>
         <div className="account">
-          <Link href={`/login?previous=${usePathname()}`} className="nav-link">
+          <Link href={`/auth/login?previous=${usePathname()}`} className="nav-link">
             <button className="login">Se connecter</button>
           </Link>
-          <Link href={"/sign-in"} className="nav-link">
-            <button className="signin">S&apos;inscrire</button>
+          <Link href={"/auth/sign-in"} className="nav-link">
+            <button className="signup">S&apos;inscrire</button>
           </Link>
           <button className="login">Poster une annonce</button>
           <div className="profile"></div>
@@ -203,7 +203,7 @@ function ListingContent() {
 
       <div className="listing-container">
         <div className="listing-search">
-          <h1>Find a tutor</h1>
+          <h1>Rechercher un cours</h1>
           <p>
             Parcourez les profils des tuteurs par matière, niveau scolaire et
             format. Contactez-les directement.
@@ -440,16 +440,26 @@ function ListingContent() {
             ) : (
               <div className="listing">
                 {listings.length === 0 ? (
-                  <p
+                  hasFilters ? (<p
                     style={{
                       gridColumn: "1 / -1",
                       color: "var(--grey-500)",
                       fontSize: 14,
                     }}
                   >
-                    Aucun professeur ne correspond à vos filtres. Essayez de les
+                    Aucune annonce ne correspond à vos filtres. Essayez de les
                     retirer.
+                  </p>) : (
+                    <p
+                    style={{
+                      gridColumn: "1 / -1",
+                      color: "var(--grey-500)",
+                      fontSize: 14,
+                    }}
+                  >
+                    Aucune annonce n&apos;existe.
                   </p>
+                  )
                 ) : (
                   listings
                     .slice(

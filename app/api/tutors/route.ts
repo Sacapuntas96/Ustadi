@@ -7,7 +7,7 @@ export async function GET(req: NextRequest) {
   const id = Number(req.nextUrl.searchParams.get("id"));
 
   const result =
-    await sql`SELECT first_name, last_name FROM tutors WHERE (${id}::int IS NULL OR  user_id = ${id});`;
+    await sql`SELECT first_name, last_name FROM tutors WHERE (${id}::int IS NULL OR  tutor_id = ${id});`;
 
   return NextResponse.json(result);
 }

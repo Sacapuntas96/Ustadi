@@ -6,11 +6,7 @@ export async function POST(req: NextRequest) {
     const sql = neon(process.env.DATABASE_URL!);
 
     const body = await req.json();
-    if (body.role == "tutor") {
-      const results = await sql`SELECT (password) FROM neon_auth.account WHERE email = ${body.email};`;
-
-      const password_hash = results[0].password
-      
+    if (body.role == "tutor") {            
       await sql` 
             INSERT INTO public.tutors (
             tutor_id,
