@@ -1874,6 +1874,24 @@ a.nav-link {
   justify-content: center;
 }
 
+.listing-creation-content{
+  width: 100%;
+  min-height: 800px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.listing-creation-container{
+  min-height: 600px;
+  border: 1px solid var(--grey-300);
+  border-radius: var(--radius);
+  background-color: white;
+    width: min(1160px, calc(100% - 48px));
+
+
+}
+
 /* ==========================================================
    4. RESPONSIVE AND REDUCED MOTION
    ========================================================== */

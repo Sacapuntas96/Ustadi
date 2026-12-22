@@ -1,11 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { authClient } from "@/lib/auth/client";
 
 export default function Home() {
-  const pathname = usePathname()
+  const pathname = usePathname();
   const [review_content, setReviewContent] = useState("");
 
   const subjects = [
@@ -47,14 +48,14 @@ export default function Home() {
 
   const [query, setQuery] = useState("");
 
-  const router = useRouter()
+  const router = useRouter();
 
-  return (
+  const { data: session, isPending } = authClient.useSession();
+
+return (
     <>
       <div className="header">
-        <Link href={"/"}>
-
-        </Link>
+        <Link href={"/"}></Link>  
         <div className="button-container">
           <Link href={"/"} className="nav-link">
             <button className="is-active">
@@ -77,16 +78,21 @@ export default function Home() {
             </button>
           </Link>
         </div>
-
         <div className="account">
+          {!session?.user && (<>
           <Link href={`/auth/login?previous=${pathname}`} className="nav-link">
             <button className="login">Se connecter</button>
           </Link>
-          <Link href={"/auth/sign-in"} className="nav-link">
+          <Link href={"/auth/sign-up"} className="nav-link">
             <button className="signup">S&apos;inscrire</button>
           </Link>
-          <button className="login">Poster une annonce</button>
-          <button className="profile"></button>
+          </>)}
+          {session?.user && (
+            <>
+              <button className="login">Poster une annonce</button>
+              <button className="profile"></button>
+            </>
+          )}
         </div>
       </div>
 
@@ -106,9 +112,7 @@ export default function Home() {
               type="text"
               onKeyDown={(e) => {
                 if (e.key == "Enter")
-                  router.push(
-                    `/listing?query=${encodeURIComponent(query)}`,
-                  );
+                  router.push(`/listing?query=${encodeURIComponent(query)}`);
               }}
             />
             <Link className="nav-link" href={`/listing?query=${query}`}>

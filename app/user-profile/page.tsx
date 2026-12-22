@@ -64,6 +64,7 @@ export function UserProfileContent() {
       .then((res) => res.json())
       .then((value) => setTutorReviews(value));
   }, [userId]);
+  
 
   return (
     user ? (<>
@@ -95,7 +96,7 @@ export function UserProfileContent() {
           <Link href={`/login?previous=${pathname}`} className="nav-link">
             <button className="login">Se connecter</button>
           </Link>
-          <Link href={"/auth/sign-in"} className="nav-link">
+          <Link href={"/auth/sign-up"} className="nav-link">
             <button className="signup">S&apos;inscrire</button>
           </Link>
           <button className="login">Poster une annonce</button>

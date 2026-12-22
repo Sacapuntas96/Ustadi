@@ -2,15 +2,18 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { authClient } from "@/lib/auth/client";
 
 function ContactContent() {
-  const pathname = usePathname()
+  const pathname = usePathname();
   const search = useSearchParams();
 
   const [review, setReview] = useState(search?.get("content") ?? "");
   const [messageError, setMessageError] = useState(false);
 
   const success = search ? search.get("success") : false;
+
+  const { data: session, isPending } = authClient.useSession();
 
   const router = useRouter();
 
@@ -41,17 +44,20 @@ function ContactContent() {
           </Link>
         </div>
         <div className="account">
-          <Link
-            href={`/auth/login?previous=${pathname}`}
-            className="nav-link"
-          >
+          {!session?.user && (<>
+          <Link href={`/auth/login?previous=${pathname}`} className="nav-link">
             <button className="login">Se connecter</button>
           </Link>
-          <Link href={"/auth/sign-in"} className="nav-link">
+          <Link href={"/auth/sign-up"} className="nav-link">
             <button className="signup">S&apos;inscrire</button>
           </Link>
-          <button className="login">Poster une annonce</button>
-          <div className="profile"></div>
+          </>)}
+          {session?.user && (
+            <>
+              <button className="login">Poster une annonce</button>
+              <button className="profile"></button>
+            </>
+          )}
         </div>
       </div>
       <main className="contact-content">

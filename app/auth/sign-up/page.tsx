@@ -19,7 +19,7 @@ const MIN_BIRTH = years_ago(100);
 const name_error = (name: string) => {
   const n = name.trim();
 
-  return (
+return (
     n.length < 2 ||
     n.length > 50 ||
     !/^[\p{L}][\p{L}\s'-]*$/u.test(n) ||
@@ -92,10 +92,7 @@ function SigninContent() {
       first_name: name_error(first_name),
       last_name: name_error(last_name),
       birth_date: birth_date_error(birthDate),
-      phone:
-        role === "tutor" || phoneNumber.trim() !== ""
-          ? phone_error(phoneNumber)
-          : false,
+      phone:phone_error(phoneNumber),
       email: email_error(email),
       password: password_error(password),
       confirm: password !== passwordconfirm,
@@ -224,7 +221,7 @@ function SigninContent() {
 
           <div className="field">
             <label htmlFor="phone">
-              Phone number{role === "student" ? " (optional)" : ""}
+              Phone number
             </label>
             <input
               id="phone"
@@ -232,7 +229,6 @@ function SigninContent() {
               placeholder="06 12 34 56 78"
               value={phoneNumber}
               onChange={(e) => setPhoneNumber(e.target.value)}
-              required={role === "tutor"}
             />
             {errors.phone && <p className="error">Invalid phone number</p>}
           </div>

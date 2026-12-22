@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { usePathname } from "next/navigation";
+import { authClient } from "@/lib/auth/client";
 
 function PrivacyPolicyContent() {
   const pathname = usePathname()
   const [review_content, setReviewContent] = useState("");
+    const { data: session, isPending } = authClient.useSession();
+  
   return (
     <>
       <div className="header">
@@ -34,14 +37,20 @@ function PrivacyPolicyContent() {
           </Link>
         </div>
         <div className="account">
+          {!session?.user && (<>
           <Link href={`/auth/login?previous=${pathname}`} className="nav-link">
             <button className="login">Se connecter</button>
           </Link>
-          <Link href={"/auth/sign-in"} className="nav-link">
+          <Link href={"/auth/sign-up"} className="nav-link">
             <button className="signup">S&apos;inscrire</button>
           </Link>
-          <button className="login">Poster une annonce</button>
-          <div className="profile"></div>
+          </>)}
+          {session?.user && (
+            <>
+              <button className="login">Poster une annonce</button>
+              <button className="profile"></button>
+            </>
+          )}
         </div>
       </div>
 

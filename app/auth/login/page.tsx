@@ -22,8 +22,6 @@ export function LoginContent() {
 
   const [submitting, setSubmitting] = useState(false);
 
-  const [role, setRole] = useState("student");
-
   const hasSignedUp = useSearchParams()?.get("signed_in") || "";
 
   const prevousPage = useSearchParams()?.get("previous") || "/";
@@ -77,7 +75,7 @@ export function LoginContent() {
     }
   };
 
-  return (
+return (
     <>
       <div className="container">
         <div className="landscape">
@@ -89,23 +87,6 @@ export function LoginContent() {
         </div>
         <div className="filler">
           <form onSubmit={(e) => handleSubmit(e)} noValidate>
-            <div className="selection" role="group" aria-label="Role">
-              <button
-                type="button"
-                aria-pressed={role === "student"}
-                onClick={() => setRole("student")}
-              >
-                Étudiant
-              </button>
-              <button
-                type="button"
-                aria-pressed={role === "tutor"}
-                onClick={() => setRole("tutor")}
-              >
-                Tuteur
-              </button>
-            </div>
-
             <div className="field">
               <label htmlFor="email">Email</label>
               <input
@@ -153,6 +134,7 @@ export function LoginContent() {
     </>
   );
 }
+  const { data: session, isPending } = authClient.useSession();
 
 export default function Login() {
   return (

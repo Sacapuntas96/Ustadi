@@ -3,6 +3,7 @@ import { useState, useEffect, Suspense } from "react";
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { authClient } from "@/lib/auth/client";
 
 export function ListingPageContent() {
   interface listing_data {
@@ -23,7 +24,7 @@ export function ListingPageContent() {
     first_name?: string;
   }
 
-  const pathname = usePathname()
+  const pathname = usePathname();
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -53,6 +54,8 @@ export function ListingPageContent() {
       .then((value) => setPublisherData(value[0]));
   }, [listingData]);
 
+  const { data: session, isPending } = authClient.useSession();
+
   const [review_content, setReviewContent] = useState("");
   return (
     <>
@@ -81,14 +84,20 @@ export function ListingPageContent() {
           </Link>
         </div>
         <div className="account">
+          {!session?.user && (<>
           <Link href={`/auth/login?previous=${pathname}`} className="nav-link">
             <button className="login">Se connecter</button>
           </Link>
-          <Link href={"/auth/sign-in"} className="nav-link">
+          <Link href={"/auth/sign-up"} className="nav-link">
             <button className="signup">S&apos;inscrire</button>
           </Link>
-          <button className="login">Poster une annonce</button>
-          <div className="profile"></div>
+          </>)}
+          {session?.user && (
+            <>
+              <button className="login">Poster une annonce</button>
+              <button className="profile"></button>
+            </>
+          )}
         </div>
       </div>
 

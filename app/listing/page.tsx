@@ -3,6 +3,7 @@ import { useEffect, useState, Suspense } from "react";
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { authClient } from "@/lib/auth/client";
 
 interface listing {
   listing_id: number;
@@ -18,8 +19,7 @@ interface listing {
 }
 
 function ListingContent() {
-
-  const pathname = usePathname()
+  const pathname = usePathname();
   const SUBJECTS = [
     "Français",
     "Arabe",
@@ -164,6 +164,8 @@ function ListingContent() {
     query,
   ]);
 
+  const { data: session, isPending } = authClient.useSession();
+
   const [review_content, setReviewContent] = useState("");
   return (
     <>
@@ -192,14 +194,20 @@ function ListingContent() {
           </Link>
         </div>
         <div className="account">
+          {!session?.user && (<>
           <Link href={`/auth/login?previous=${pathname}`} className="nav-link">
             <button className="login">Se connecter</button>
           </Link>
-          <Link href={"/auth/sign-in"} className="nav-link">
+          <Link href={"/auth/sign-up"} className="nav-link">
             <button className="signup">S&apos;inscrire</button>
           </Link>
-          <button className="login">Poster une annonce</button>
-          <div className="profile"></div>
+          </>)}
+          {session?.user && (
+            <>
+              <button className="login">Poster une annonce</button>
+              <button className="profile"></button>
+            </>
+          )}
         </div>
       </div>
 
@@ -442,25 +450,27 @@ function ListingContent() {
             ) : (
               <div className="listing">
                 {listings.length === 0 ? (
-                  hasFilters ? (<p
-                    style={{
-                      gridColumn: "1 / -1",
-                      color: "var(--grey-500)",
-                      fontSize: 14,
-                    }}
-                  >
-                    Aucune annonce ne correspond à vos filtres. Essayez de les
-                    retirer.
-                  </p>) : (
+                  hasFilters ? (
                     <p
-                    style={{
-                      gridColumn: "1 / -1",
-                      color: "var(--grey-500)",
-                      fontSize: 14,
-                    }}
-                  >
-                    Aucune annonce n&apos;existe.
-                  </p>
+                      style={{
+                        gridColumn: "1 / -1",
+                        color: "var(--grey-500)",
+                        fontSize: 14,
+                      }}
+                    >
+                      Aucune annonce ne correspond à vos filtres. Essayez de les
+                      retirer.
+                    </p>
+                  ) : (
+                    <p
+                      style={{
+                        gridColumn: "1 / -1",
+                        color: "var(--grey-500)",
+                        fontSize: 14,
+                      }}
+                    >
+                      Aucune annonce n&apos;existe.
+                    </p>
                   )
                 ) : (
                   listings
