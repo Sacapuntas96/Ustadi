@@ -1151,6 +1151,16 @@ a.nav-link {
   animation: pageFadeIn 0.4s var(--ease-smooth);
 }
 
+.listing-page-container:has(> .loader) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.listing-page-container > .loader {
+  margin: 0;
+}
+
 .listing-page-back {
   display: inline-block;
   margin-bottom: 16px;
@@ -1841,37 +1851,81 @@ a.nav-link {
 }
 
 .missing-user-container {
-  min-height: 100dvh;
-  width: 100%;
-  padding: 2rem 1.5rem;
-  box-sizing: border-box;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex-direction: column;
+  gap: 12px;
+  min-height: 440px;
+  width: 100%;
+  padding: 56px 24px;
+  background: #fff;
+  border: 1px solid var(--grey-200);
+  border-radius: var(--radius-lg);
   text-align: center;
-  gap: 0.75rem;
 }
 
 .missing-user-container h1 {
-  font-size: clamp(3rem, 12vw, 9.375rem);
-  line-height: 1;
   margin: 0;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--error);
 }
 
 .missing-user-container h2 {
   margin: 0;
-  font-size: clamp(1.125rem, 3vw, 2.1875rem);
-  font-weight: 500;
-  max-width: 36ch;
+  max-width: 44ch;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--grey-600);
 }
 
 .missing-user-actions {
   display: flex;
-  gap: 0.75rem;
-  margin-top: 1rem;
   flex-wrap: wrap;
   justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.missing-user-actions button {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--fade),
+    border-color var(--fade),
+    color var(--fade),
+    transform var(--fade);
+}
+
+.missing-user-actions a:first-child button {
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+
+.missing-user-actions a:first-child button:hover {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.missing-user-actions a:not(:first-child) button {
+  border: 1px solid var(--grey-300);
+  background: #fff;
+  color: var(--grey-800);
+}
+
+.missing-user-actions a:not(:first-child) button:hover {
+  border-color: var(--grey-400);
+  background: var(--grey-100);
+  transform: translateY(-1px);
 }
 
 .listing-creation-content{
