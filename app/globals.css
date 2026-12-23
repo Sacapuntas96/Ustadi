@@ -3,7 +3,7 @@
  * Layout of this file:
  *   1. Tokens and base
  *   2. Common styles (primary buttons, header, footer)
- *   3. Pages (Home, Listings, Listing/Profile detail, Contact, Help, Privacy, Auth)
+ *   3. Pages (Home, Listings, Listing/Profile detail, Listing creation, Contact, Help, Privacy, Auth)
  *   4. Responsive (tablet, mobile) and reduced motion
  */
 
@@ -1074,16 +1074,15 @@ a.nav-link {
   color: var(--grey-900);
 }
 
-.posting div {
+.posting .posting-details {
   display: flex;
   flex-direction: column;
   gap: 6px;
   width: 100%;
-  margin-top: auto;
-  padding-top: 12px;
+  margin-top: 12px;
 }
 
-.posting div h5 {
+.posting .posting-details h5 {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -1092,20 +1091,38 @@ a.nav-link {
   font-weight: 400;
 }
 
-.posting div h5 span:first-child {
+.posting .posting-details h5 span:first-child {
   font-size: 13px;
   color: var(--grey-500);
 }
 
-.posting div h5 span:last-child {
+.posting .posting-details h5 span:last-child {
   color: var(--grey-800);
   font-weight: 500;
   text-align: right;
 }
 
-.posting div h5:first-of-type span:last-child {
+.posting .posting-price {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--grey-100);
+}
+
+.posting .posting-price span:first-child {
+  color: var(--grey-500);
+  font-size: 13px;
+}
+
+.posting .posting-price span:last-child {
   color: var(--primary);
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: right;
 }
 
 .page-button {
@@ -1357,6 +1374,164 @@ a.nav-link {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 16px;
+}
+
+/* ----------------------------------------------------------
+   PAGE: Listing creation (ListingCreation.jsx)
+   ---------------------------------------------------------- */
+
+.listing-creation-content {
+  width: 100%;
+  min-height: 700px;
+  padding: 56px clamp(16px, 6vw, 80px) 80px;
+  background: var(--grey-50);
+  animation: pageFadeIn 0.4s var(--ease-smooth);
+}
+
+.listing-creation-container {
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: 36px;
+  background: #fff;
+  border: 1px solid var(--grey-200);
+  border-radius: var(--radius-lg);
+}
+
+.listing-creation-container:has(> .loader) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 440px;
+}
+
+.listing-creation-container h1 {
+  margin: 0 0 24px;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--grey-900);
+}
+
+.listing-creation-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 20px;
+  align-items: start;
+}
+
+.listing-creation-form > div {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Full-width fields */
+.listing-creation-form > div:has(textarea),
+.listing-creation-form > div:has(#title) {
+  grid-column: 1 / -1;
+}
+
+.listing-creation-form > div:has(textarea) {
+  padding-bottom: 22px;
+}
+
+.listing-creation-form label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--grey-800);
+}
+
+.listing-creation-form input,
+.listing-creation-form select,
+.listing-creation-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid var(--grey-300);
+  border-radius: var(--radius);
+  color: var(--grey-900);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  transition:
+    border-color var(--fade),
+    box-shadow var(--fade);
+}
+
+.listing-creation-form input,
+.listing-creation-form select {
+  height: 42px;
+}
+
+.listing-creation-form .dropdown {
+  height: 42px;
+}
+
+.listing-creation-form textarea {
+  height: 140px;
+  min-height: 140px;
+  max-height: 140px;
+  resize: none;
+  overflow-y: auto;
+}
+
+.listing-creation-form .contact-count {
+  align-self: flex-end;
+}
+
+.listing-creation-form > div > p.error {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.listing-creation-form input::placeholder,
+.listing-creation-form textarea::placeholder {
+  color: var(--grey-400);
+}
+
+.listing-creation-form input:focus-visible,
+.listing-creation-form select:focus-visible,
+.listing-creation-form textarea:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-tint);
+}
+
+.listing-creation-form > button[type="submit"] {
+  grid-column: 1 / -1;
+  justify-self: start;
+  height: 44px;
+  margin-top: 6px;
+  padding: 0 28px;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--fade),
+    border-color var(--fade),
+    transform var(--fade),
+    box-shadow var(--fade);
+}
+
+.listing-creation-form > button[type="submit"]:hover {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
+}
+
+.listing-creation-form > button[type="submit"]:active {
+  transform: translateY(0);
 }
 
 /* ----------------------------------------------------------
@@ -1928,24 +2103,6 @@ a.nav-link {
   transform: translateY(-1px);
 }
 
-.listing-creation-content{
-  width: 100%;
-  min-height: 800px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.listing-creation-container{
-  min-height: 600px;
-  border: 1px solid var(--grey-300);
-  border-radius: var(--radius);
-  background-color: white;
-    width: min(1160px, calc(100% - 48px));
-
-
-}
-
 /* ==========================================================
    4. RESPONSIVE AND REDUCED MOTION
    ========================================================== */
@@ -2145,6 +2302,23 @@ a.nav-link {
 
   .listing-page-content {
     padding: 24px 20px;
+  }
+
+  .listing-creation-content {
+    padding: 32px 16px 56px;
+  }
+
+  .listing-creation-container {
+    padding: 24px 20px;
+  }
+
+  .listing-creation-form {
+    grid-template-columns: 1fr;
+    gap: 28px 16px;
+  }
+
+  .listing-creation-form > button[type="submit"] {
+    width: 100%;
   }
 
   .contact-content {

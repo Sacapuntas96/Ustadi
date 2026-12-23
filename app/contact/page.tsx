@@ -154,8 +154,8 @@ function ContactContent() {
 
 export default function Contact() {
   return (
-    <Suspense fallback={<p>Loading...</p>}>
-      <ContactContent />;
+    <Suspense fallback={<p>Chargement...</p>}>
+      <ContactContent />
     </Suspense>
   );
 }

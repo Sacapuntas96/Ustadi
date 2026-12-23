@@ -45,11 +45,14 @@ export async function POST(req: NextRequest) {
 
       return NextResponse.json({ ok: true }, { status: 201 });
     }
-    return NextResponse.json({error: "Incorrect role, request failed"}, {status: 400})
+    return NextResponse.json(
+      { error: "Type de compte invalide." },
+      { status: 400 },
+    );
   } catch (error) {
     console.error("POST api/sign-in error : ", error);
     return NextResponse.json(
-      { error: "Failed to save profile" },
+      { error: "Impossible d’enregistrer le profil." },
       { status: 500 },
     );
   }

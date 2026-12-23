@@ -110,6 +110,9 @@ function ListingContent() {
 
   const [isLoading, setIsLoading] = useState(true);
 
+  const { data: session, isPending } = authClient.useSession();
+  const [review_content, setReviewContent] = useState("");
+
   const closeAll = () => {
     setSubjectHover(false);
     setGradeHover(false);
@@ -164,9 +167,6 @@ function ListingContent() {
     query,
   ]);
 
-  const { data: session, isPending } = authClient.useSession();
-
-  const [review_content, setReviewContent] = useState("");
   return (
     <>
       <div className="header">
@@ -389,7 +389,7 @@ function ListingContent() {
               </ul>
             </div>
             <div className="price-filter">
-              <label htmlFor="">Min</label>
+              <label htmlFor="">Minimum</label>
               <div className="price-input">
                 <input
                   type="number"
@@ -406,7 +406,7 @@ function ListingContent() {
                 />
                 <button onClick={() => setTempMin("0")}>Réinitialiser</button>
               </div>
-              <label htmlFor="">Max</label>
+              <label htmlFor="">Maximum</label>
               <div className="price-input">
                 <input
                   type="number"
@@ -563,11 +563,7 @@ function ListingCard({ element }: { element: listing }) {
     <Link href={`/listing-page?id=${element.listing_id}`} className="nav-link">
       <div className="posting">
         <h4>{element.title}</h4>
-        <div>
-          <h5>
-            <span>Prix / heure</span>
-            <span>{element.hourly_price} DH</span>
-          </h5>
+        <div className="posting-details">
           <h5>
             <span>Matière</span>
             <span>{element.subject}</span>
@@ -581,6 +577,10 @@ function ListingCard({ element }: { element: listing }) {
             <span>{element.type}</span>
           </h5>
         </div>
+        <h5 className="posting-price">
+          <span>Tarif horaire</span>
+          <span>{element.hourly_price} DH / h</span>
+        </h5>
       </div>
     </Link>
   );
@@ -588,7 +588,7 @@ function ListingCard({ element }: { element: listing }) {
 
 export default function Listing() {
   return (
-    <Suspense fallback={<p>Loading...</p>}>
+    <Suspense fallback={<p>Chargement...</p>}>
       <ListingContent />
     </Suspense>
   );

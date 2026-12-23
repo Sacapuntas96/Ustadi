@@ -77,7 +77,7 @@ export default function GetHelp() {
 
         <h2>Rechercher un tuteur</h2>
         <p>
-          Depuis la page « Subjects », utilise la barre de recherche ou les
+          Depuis la page « Annonces », utilise la barre de recherche ou les
           filtres pour affiner par matière, niveau, ville et type de cours
           (présentiel, distanciel ou hybride). Chaque annonce affiche le tarif
           horaire, la localisation et la matière enseignée. Tu peux ouvrir

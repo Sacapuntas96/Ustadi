@@ -42,13 +42,14 @@ export function LoginContent() {
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setAuthError("");
-    clearError();
     const newErrors = {
       email: email_error(email),
       password: password_error(password),
     };
+
+    e.preventDefault();
+    setAuthError("");
+    clearError();
     setErrors(newErrors);
 
     if (!Object.values(newErrors).some((element) => element == true)) {
@@ -61,15 +62,15 @@ export function LoginContent() {
         });
 
         if (error) {
-          setAuthError(error.message || "Identifiants incorrectes");
+          setAuthError("Adresse e-mail ou mot de passe incorrect.");
           setSubmitting(false);
           return;
         }
 
         router.push(prevousPage);
         router.refresh();
-      } catch (err) {
-        setAuthError("Identifiants incorrectes");
+      } catch {
+        setAuthError("Impossible de vous connecter. Veuillez réessayer.");
         setSubmitting(false);
       }
     }
@@ -88,7 +89,7 @@ return (
         <div className="filler">
           <form onSubmit={(e) => handleSubmit(e)} noValidate>
             <div className="field">
-              <label htmlFor="email">Email</label>
+              <label htmlFor="email">Adresse e-mail</label>
               <input
                 id="email"
                 type="email"
@@ -97,7 +98,7 @@ return (
                 required
               />
               {errors.email && (
-                <p className="error">Addresse E-mail invalide</p>
+                <p className="error">Adresse e-mail invalide</p>
               )}
             </div>
 
@@ -112,7 +113,7 @@ return (
               />
               {errors.password && (
                 <p className="error">
-                  Mot de passe doit contenir au moins 8 caractères
+                  Le mot de passe doit contenir au moins 8 caractères.
                 </p>
               )}
             </div>
@@ -134,11 +135,10 @@ return (
     </>
   );
 }
-  const { data: session, isPending } = authClient.useSession();
 
 export default function Login() {
   return (
-    <Suspense fallback={<p>Loading...</p>}>
+    <Suspense fallback={<p>Chargement...</p>}>
       <LoginContent />
     </Suspense>
   );

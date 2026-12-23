@@ -1,67 +1,457 @@
-'use client'
-import { authClient } from "@/lib/auth/client";
+"use client";
 import { usePathname } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { authClient } from "@/lib/auth/client";
+import { useRouter } from "next/navigation";
+
+const SUBJECTS = [
+  "Français",
+  "Arabe",
+  "Amazighe",
+  "Anglais",
+  "Espagnol",
+  "Mathématiques",
+  "Physique-Chimie",
+  "Sciences de la Vie et de la Terre (SVT)",
+  "Histoire-Géographie",
+  "Éducation islamique",
+  "Philosophie",
+  "Informatique",
+  "Technologie",
+  "Éducation physique et sportive",
+  "Éducation artistique",
+];
+
+const GRADES = [
+  "CP",
+  "CE1",
+  "CE2",
+  "CM1",
+  "CM2",
+  "6ème",
+  "5ème",
+  "4ème",
+  "3ème",
+  "Seconde",
+  "Première",
+  "Terminale",
+  "Bac+1",
+  "Bac+2",
+  "Bac+3",
+];
+
+const COURSE_TYPES = ["En ligne", "Présentiel", "Hybride"];
+
+const CITIES = [
+  "Casablanca",
+  "Rabat",
+  "Marrakech",
+  "Fès",
+  "Tanger",
+  "Agadir",
+  "Meknès",
+  "Oujda",
+  "Kénitra",
+  "Tétouan",
+  "Salé",
+  "Témara",
+  "Mohammedia",
+  "El Jadida",
+  "Béni Mellal",
+  "Nador",
+  "Safi",
+  "Essaouira",
+  "Laâyoune",
+  "Dakhla",
+];
+
+const DESCRIPTION_MAX_LENGTH = 1000;
+
+type FieldErrors = Partial<
+  Record<
+    | "title"
+    | "subject"
+    | "grade"
+    | "type"
+    | "location"
+    | "hourly_price"
+    | "description",
+    string
+  >
+>;
 
 export function ListingCreationContent() {
+  const router = useRouter();
   const pathname = usePathname();
   const { data: session, isPending } = authClient.useSession();
+
   const [review_content, setReviewContent] = useState("");
+  const [title, setTitle] = useState("");
+  const [hourlyPrice, setHourlyPrice] = useState("");
+  const [description, setDescription] = useState("");
+  const [errors, setErrors] = useState<FieldErrors>({});
+
+  const [selectedSubject, setSelectedSubject] = useState("");
+  const [subjectOpen, setSubjectOpen] = useState(false);
+
+  const [selectedGrade, setSelectedGrade] = useState("");
+  const [gradeOpen, setGradeOpen] = useState(false);
+
+  const [selectedType, setSelectedType] = useState("");
+  const [typeOpen, setTypeOpen] = useState(false);
+
+  const [selectedCity, setSelectedCity] = useState("");
+  const [cityOpen, setCityOpen] = useState(false);
+
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const closeAll = () => {
+    setSubjectOpen(false);
+    setGradeOpen(false);
+    setTypeOpen(false);
+    setCityOpen(false);
+  };
+
+  const clearError = (field: keyof FieldErrors) => {
+    setErrors((prev) => {
+      const next = prev[field] ? { ...prev } : prev;
+      if (next === prev) return prev;
+      delete next[field];
+      return next;
+    });
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const nextErrors: FieldErrors = {};
+
+    event.preventDefault();
+
+    if (!title.trim()) nextErrors.title = "Veuillez saisir un titre.";
+    if (!selectedSubject) nextErrors.subject = "Veuillez choisir une matière.";
+    if (!selectedGrade) nextErrors.grade = "Veuillez choisir un niveau.";
+    if (!selectedType) nextErrors.type = "Veuillez choisir un type de cours.";
+    if (!selectedCity) nextErrors.location = "Veuillez choisir une ville.";
+    if (!hourlyPrice.trim() || Number(hourlyPrice) <= 0) {
+      nextErrors.hourly_price = "Veuillez saisir un tarif horaire valide.";
+    }
+    if (!description.trim()) {
+      nextErrors.description = "Veuillez saisir une description.";
+    }
+    if(title.trim() && selectedCity && selectedGrade && selectedSubject && selectedType && hourlyPrice.trim() && description.trim()){
+      fetch("/api/listing-creation", {
+        method: "POST",
+        headers: {"Content-Type" : "application/json"},
+        body: JSON.stringify({
+          author_id: session?.user?.id,
+          title: title,
+          grade: selectedGrade,
+          subject: selectedSubject,
+          type: selectedType,
+          hourly_price: hourlyPrice.trim(),
+          city: selectedCity,
+          description: description.trim(),
+        })
+      })
+      router.push(`/user-profile?id=${session?.user?.id}`)
+    }
+
+    setErrors(nextErrors);
+  };
+
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        formRef.current &&
+        !formRef.current.contains(event.target as Node)
+      ) {
+        closeAll();
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, []);
 
   return (
     <>
       <div className="header">
-        <Link href={"/"}></Link>
+        <Link href="/"></Link>
         <div className="button-container">
-          <Link href={"/"} className="nav-link">
-            <button>
+          <Link href="/" className="nav-link">
+            <button type="button">
               <p>Accueil</p>
             </button>
           </Link>
-          <Link href={"/listing"} className="nav-link">
-            <button>
+          <Link href="/listing" className="nav-link">
+            <button type="button">
               <p>Annonces</p>
             </button>
           </Link>
-          <Link href={"/contact"} className="nav-link">
-            <button className="is-active">
+          <Link href="/contact" className="nav-link">
+            <button type="button" className="is-active">
               <p>Contact</p>
             </button>
           </Link>
-          <Link href={"/get-help"} className="nav-link">
-            <button>
+          <Link href="/get-help" className="nav-link">
+            <button type="button">
               <p>Aide</p>
             </button>
           </Link>
         </div>
         <div className="account">
-          {!session?.user && (
+          {!isPending && !session?.user && (
             <>
               <Link
-                href={`/auth/login?previous=${pathname}`}
+                href={`/auth/login?previous=${encodeURIComponent(pathname ?? "/")}`}
                 className="nav-link"
               >
-                <button className="login">Se connecter</button>
+                <button type="button" className="login">
+                  Se connecter
+                </button>
               </Link>
-              <Link href={"/auth/sign-up"} className="nav-link">
-                <button className="signup">S&apos;inscrire</button>
+              <Link href="/auth/sign-up" className="nav-link">
+                <button type="button" className="signup">
+                  S&apos;inscrire
+                </button>
               </Link>
             </>
           )}
-          {session?.user && (
+          {!isPending && session?.user && (
             <>
-              <button className="login">Poster une annonce</button>
-              <button className="profile"></button>
+              <button type="button" className="login">
+                Poster une annonce
+              </button>
+              <button type="button" className="profile"></button>
             </>
           )}
         </div>
       </div>
-      <div className="listing-creation-content">
-          <div className="listing-creation-container">
 
-          </div>
+      <div className="listing-creation-content">
+        <div className="listing-creation-container">
+          <h1>Publier une annonce</h1>
+          <form
+            ref={formRef}
+            onSubmit={handleSubmit}
+            noValidate
+            className="listing-creation-form"
+          >
+            <div>
+              <label htmlFor="title">Titre</label>
+              <input
+                id="title"
+                name="title"
+                type="text"
+                value={title}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  clearError("title");
+                }}
+              />
+              {errors.title && <p className="error">{errors.title}</p>}
+            </div>
+
+            <div>
+              <label>Matière</label>
+              <div
+                className={`dropdown ${selectedSubject ? "active" : ""}`}
+                onClick={() => {
+                  const next = !subjectOpen;
+                  closeAll();
+                  setSubjectOpen(next);
+                }}
+              >
+                <p>{selectedSubject}</p>
+                <ul
+                  className={`dropdown-menu ${subjectOpen ? "open" : ""}`}
+                  onMouseLeave={() => setSubjectOpen(false)}
+                >
+                  {SUBJECTS.map((subject) => (
+                    <li key={subject}>
+                      <button
+                        type="button"
+                        className={selectedSubject === subject ? "selected" : ""}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedSubject((prev) =>
+                            prev === subject ? "" : subject,
+                          );
+                          clearError("subject");
+                          setSubjectOpen(false);
+                        }}
+                      >
+                        {subject}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <input type="hidden" name="subject" value={selectedSubject} />
+              {errors.subject && <p className="error">{errors.subject}</p>}
+            </div>
+
+            <div>
+              <label>Niveau</label>
+              <div
+                className={`dropdown ${selectedGrade ? "active" : ""}`}
+                onClick={() => {
+                  const next = !gradeOpen;
+                  closeAll();
+                  setGradeOpen(next);
+                }}
+              >
+                <p>{selectedGrade}</p>
+                <ul
+                  className={`dropdown-menu ${gradeOpen ? "open" : ""}`}
+                  onMouseLeave={() => setGradeOpen(false)}
+                >
+                  {GRADES.map((grade) => (
+                    <li key={grade}>
+                      <button
+                        type="button"
+                        className={selectedGrade === grade ? "selected" : ""}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedGrade((prev) =>
+                            prev === grade ? "" : grade,
+                          );
+                          clearError("grade");
+                          setGradeOpen(false);
+                        }}
+                      >
+                        {grade}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <input type="hidden" name="grade" value={selectedGrade} />
+              {errors.grade && <p className="error">{errors.grade}</p>}
+            </div>
+
+            <div>
+              <label>Type de cours</label>
+              <div
+                className={`dropdown ${selectedType ? "active" : ""}`}
+                onClick={() => {
+                  const next = !typeOpen;
+                  closeAll();
+                  setTypeOpen(next);
+                }}
+              >
+                <p>{selectedType}</p>
+                <ul
+                  className={`dropdown-menu ${typeOpen ? "open" : ""}`}
+                  onMouseLeave={() => setTypeOpen(false)}
+                >
+                  {COURSE_TYPES.map((type) => (
+                    <li key={type}>
+                      <button
+                        type="button"
+                        className={selectedType === type ? "selected" : ""}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedType((prev) =>
+                            prev === type ? "" : type,
+                          );
+                          clearError("type");
+                          setTypeOpen(false);
+                        }}
+                      >
+                        {type}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <input type="hidden" name="type" value={selectedType} />
+              {errors.type && <p className="error">{errors.type}</p>}
+            </div>
+
+            <div>
+              <label>Ville</label>
+              <div
+                className={`dropdown ${selectedCity ? "active" : ""}`}
+                onClick={() => {
+                  const next = !cityOpen;
+                  closeAll();
+                  setCityOpen(next);
+                }}
+              >
+                <p>{selectedCity}</p>
+                <ul
+                  className={`dropdown-menu ${cityOpen ? "open" : ""}`}
+                  onMouseLeave={() => setCityOpen(false)}
+                >
+                  {CITIES.map((city) => (
+                    <li key={city}>
+                      <button
+                        type="button"
+                        className={selectedCity === city ? "selected" : ""}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedCity((prev) =>
+                            prev === city ? "" : city,
+                          );
+                          clearError("location");
+                          setCityOpen(false);
+                        }}
+                      >
+                        {city}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <input type="hidden" name="location" value={selectedCity} />
+              {errors.location && <p className="error">{errors.location}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="hourly_price">Tarif horaire (DH)</label>
+              <input
+                id="hourly_price"
+                name="hourly_price"
+                type="number"
+                min="0"
+                value={hourlyPrice}
+                onChange={(e) => {
+                  setHourlyPrice(e.target.value);
+                  clearError("hourly_price");
+                }}
+              />
+              {errors.hourly_price && (
+                <p className="error">{errors.hourly_price}</p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="description">Description</label>
+              <textarea
+                id="description"
+                name="description"
+                rows={5}
+                maxLength={DESCRIPTION_MAX_LENGTH}
+                value={description}
+                onChange={(e) => {
+                  setDescription(e.target.value);
+                  clearError("description");
+                }}
+              />
+              <span className="contact-count">
+                {description.length} / {DESCRIPTION_MAX_LENGTH}
+              </span>
+              {errors.description && (
+                <p className="error">{errors.description}</p>
+              )}
+            </div>
+
+            <button type="submit">Publier</button>
+          </form>
+        </div>
       </div>
+
       <div className="footer">
         <div className="footer-top">
           <div className="first-container">
@@ -80,8 +470,10 @@ export function ListingCreationContent() {
                 onChange={(e) => setReviewContent(e.target.value)}
                 placeholder="Je pense que..."
               />
-              <Link href={`/contact?content=${review_content}`}>
-                <button>Envoyer</button>
+              <Link
+                href={`/contact?content=${encodeURIComponent(review_content)}`}
+              >
+                <button type="button">Envoyer</button>
               </Link>
             </div>
           </div>
@@ -89,15 +481,15 @@ export function ListingCreationContent() {
           <div className="footer-links">
             <div className="footer-column">
               <h2>Assistance</h2>
-              <Link href={"/get-help"} className="nav-link">
-                <button>Obtenir de l&apos;aide</button>
+              <Link href="/get-help" className="nav-link">
+                <button type="button">Obtenir de l&apos;aide</button>
               </Link>
-              <button>Comment ça marche</button>
+              <button type="button">Comment ça marche</button>
             </div>
             <div className="footer-column">
               <h2>Mentions légales</h2>
               <Link href="/privacy-policy" className="nav-link">
-                <button>Politique de confidentialité</button>
+                <button type="button">Politique de confidentialité</button>
               </Link>
             </div>
           </div>
@@ -105,7 +497,7 @@ export function ListingCreationContent() {
 
         <div className="footer-bottom">
           <span>© 2026 Ustadi. Tous droits réservés.</span>
-          <span>Fabriqué au Maroc 🇲🇦</span>
+          <span>Fabriqué au Maroc</span>
         </div>
       </div>
     </>
@@ -114,7 +506,7 @@ export function ListingCreationContent() {
 
 export default function ListingCreation() {
   return (
-    <Suspense fallback={<p>Loading...</p>}>
+    <Suspense fallback={<p>Chargement...</p>}>
       <ListingCreationContent />
     </Suspense>
   );

@@ -314,7 +314,7 @@ export function UserProfileContent() {
 
 export default function UserProfile() {
   return (
-    <Suspense fallback={<p>Loading...</p>}>
+    <Suspense fallback={<p>Chargement...</p>}>
       <UserProfileContent />
     </Suspense>
   );

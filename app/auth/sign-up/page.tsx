@@ -86,8 +86,6 @@ function SigninContent() {
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
     const newErrors: FormErrors = {
       first_name: name_error(first_name),
       last_name: name_error(last_name),
@@ -98,6 +96,8 @@ function SigninContent() {
       confirm: password !== passwordconfirm,
     };
 
+    e.preventDefault();
+
     setErrors(newErrors);
     setAuthError(null);
 
@@ -105,46 +105,52 @@ function SigninContent() {
 
     setSubmitting(true);
 
-    const { data, error: signUpError } = await authClient.signUp.email({
-      name: `${first_name.trim()} ${last_name.trim()}`,
-      email: email.trim(),
-      password,
-    });
-
-    if (signUpError) {
-      setSubmitting(false);
-      setAuthError(signUpError.message ?? "Registration failed");
-      return;
-    }
-
-    // Optional: send extra profile fields to your own API route to save in your DB
-    if (data?.user?.id) {
-      const profileRes = await fetch("/api/sign-up", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          userId: data.user.id,
-          role: role,
-          firstName: first_name.trim(),
-          email: email,
-          lastName: last_name.trim(),
-          birthDate,
-          phoneNumber: phoneNumber.trim()
-            ? normalizePhone(phoneNumber)
-            : null,
-        }),
+    try{
+      setAuthError("");
+        const { data, error: signUpError } = await authClient.signUp.email({
+        name: `${first_name.trim()} ${last_name.trim()}`,
+        email: email.trim(),
+        password,
       });
 
-      if (!profileRes.ok) {
+      if (signUpError) {
         setSubmitting(false);
-        setAuthError("Account created, but failed to save profile details.");
+        setAuthError("Impossible de créer le compte. Veuillez vérifier vos informations et réessayer.");
         return;
       }
-    }
 
-    setSubmitting(false);
-    router.push("/auth/login?signed_in=true");
-    router.refresh();
+      if (data?.user?.id) {
+        const profileRes = await fetch("/api/sign-up", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: data.user.id,
+            role: role,
+            firstName: first_name.trim(),
+            email: email,
+            lastName: last_name.trim(),
+            birthDate,
+            phoneNumber: phoneNumber.trim()
+              ? normalizePhone(phoneNumber)
+              : null,
+          }),
+        });
+        
+        if (!profileRes.ok) {
+          setSubmitting(false);
+          setAuthError("Votre compte a été créé, mais les informations du profil n'ont pas pu être enregistrées.");
+          return;
+        }
+      }
+
+      setSubmitting(false);
+      router.push("/auth/login?signed_in=true");
+      router.refresh();
+    }
+    catch {
+      setSubmitting(false); 
+      setAuthError("Un compte existe déjà avec cette adresse e-mail. Essayez de vous connecter.");
+    }
   };
 
   return (
@@ -158,26 +164,26 @@ function SigninContent() {
       </div>
       <div className="filler">
         <form onSubmit={handleSubmit} noValidate>
-          <div className="selection" role="group" aria-label="Role">
+          <div className="selection" role="group" aria-label="Type de compte">
             <button
               type="button"
               aria-pressed={role === "student"}
               onClick={() => setRole("student")}
             >
-              Student
+              Élève
             </button>
             <button
               type="button"
               aria-pressed={role === "tutor"}
               onClick={() => setRole("tutor")}
             >
-              Tutor
+              Professeur
             </button>
           </div>
 
           <div>
             <div className="field">
-              <label htmlFor="first_name">First name</label>
+              <label htmlFor="first_name">Prénom</label>
               <input
                 id="first_name"
                 type="text"
@@ -185,11 +191,11 @@ function SigninContent() {
                 onChange={(e) => setFirstName(e.target.value)}
                 required
               />
-              {errors.first_name && <p className="error">Invalid first name</p>}
+              {errors.first_name && <p className="error">Prénom invalide</p>}
             </div>
 
             <div className="field">
-              <label htmlFor="last_name">Last name</label>
+              <label htmlFor="last_name">Nom</label>
               <input
                 id="last_name"
                 type="text"
@@ -197,12 +203,12 @@ function SigninContent() {
                 onChange={(e) => setLastName(e.target.value)}
                 required
               />
-              {errors.last_name && <p className="error">Invalid last name</p>}
+              {errors.last_name && <p className="error">Nom invalide</p>}
             </div>
           </div>
 
           <div className="field">
-            <label htmlFor="birth_date">Birth date</label>
+            <label htmlFor="birth_date">Date de naissance</label>
             <input
               id="birth_date"
               type="date"
@@ -214,14 +220,14 @@ function SigninContent() {
             />
             {errors.birth_date && (
               <p className="error">
-                Must be between {MIN_AGE} and 100 years old
+                Doit être entre {MIN_AGE} et 100 ans
               </p>
             )}
           </div>
 
           <div className="field">
             <label htmlFor="phone">
-              Phone number
+              Numéro de téléphone
             </label>
             <input
               id="phone"
@@ -230,11 +236,11 @@ function SigninContent() {
               value={phoneNumber}
               onChange={(e) => setPhoneNumber(e.target.value)}
             />
-            {errors.phone && <p className="error">Invalid phone number</p>}
+            {errors.phone && <p className="error">Numéro de téléphone invalide</p>}
           </div>
 
           <div className="field">
-            <label htmlFor="email">Email</label>
+            <label htmlFor="email">Adresse e-mail</label>
             <input
               id="email"
               type="email"
@@ -242,11 +248,11 @@ function SigninContent() {
               onChange={(e) => setEmail(e.target.value)}
               required
             />
-            {errors.email && <p className="error">Invalid email address</p>}
+            {errors.email && <p className="error">Adresse e-mail invalide</p>}
           </div>
 
           <div className="field">
-            <label htmlFor="password">Password</label>
+            <label htmlFor="password">Mot de passe</label>
             <input
               id="password"
               type="password"
@@ -256,13 +262,13 @@ function SigninContent() {
             />
             {errors.password && (
               <p className="error">
-                At least 8 characters with letters and a number
+                Le mot de passe doit contenir au moins 8 caractères, dont une lettre et un chiffre.
               </p>
             )}
           </div>
 
           <div className="field">
-            <label htmlFor="password_confirm">Confirm password</label>
+            <label htmlFor="password_confirm">Confirmer le mot de passe</label>
             <input
               id="password_confirm"
               type="password"
@@ -270,13 +276,13 @@ function SigninContent() {
               onChange={(e) => setPasswordConfirm(e.target.value)}
               required
             />
-            {errors.confirm && <p className="error">Passwords do not match</p>}
+            {errors.confirm && <p className="error">Les deux mots de passe ne sont pas similaires</p>}
           </div>
 
           {authError && <p className="error">{authError}</p>}
 
           <button type="submit" disabled={submitting}>
-            {submitting ? "Signing up..." : "Sign Up"}
+            {submitting ? "Création du compte..." : "Créer un compte"}
           </button>
 
           <Link href="/auth/login" className="nav-link">

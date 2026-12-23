@@ -7,7 +7,7 @@ export default function ForgotPassword() {
   const [is_verificating, setIsVerificating] = useState(false);
   const [error, setError] = useState(false);
   const [error_message, setErrorMessage] = useState(
-    "Cet adresse e-mail est invalide",
+    "Cette adresse e-mail est invalide.",
   );
   const [email, setEmail] = useState("");
   const [selected_method, setSelectedMethod] = useState("username");
@@ -67,9 +67,9 @@ export default function ForgotPassword() {
       setIsVerificating(true);
     } else {
       if (selected_method == "e-mail") {
-        setErrorMessage("The provided e-mail format is invalid");
+        setErrorMessage("Le format de l’adresse e-mail est invalide.");
       } else {
-        setErrorMessage("Ce nom d'utilisateur est invalide");
+        setErrorMessage("Ce nom d’utilisateur est invalide.");
       }
       setError(true);
     }
@@ -89,7 +89,7 @@ export default function ForgotPassword() {
           <form onSubmit={(event) => event.preventDefault()}>
             {!is_verificating && (
               <>
-                <label>Username or e-mail</label>
+                <label>Nom d’utilisateur ou adresse e-mail</label>
                 <div className="selection">
                   <button
                     className={
@@ -100,7 +100,7 @@ export default function ForgotPassword() {
                       if (selected_method != "username") setError(false);
                     }}
                   >
-                    Username
+                    Nom d’utilisateur
                   </button>
                   <button
                     className={
@@ -111,7 +111,7 @@ export default function ForgotPassword() {
                       if (selected_method != "e-mail") setError(false);
                     }}
                   >
-                    E-mail address
+                    Adresse e-mail
                   </button>
                 </div>
                 <input
@@ -121,16 +121,16 @@ export default function ForgotPassword() {
                 />
                 {error && <p className="error">{error_message}</p>}
                 <button type="button" onClick={() => proceed(email)}>
-                  Verify Account
+                  Vérifier le compte
                 </button>
               </>
             )}
             {is_verificating && (
               <>
-                <label>Verification Code</label>
-                <p>A verification code has been sent</p>
+                <label>Code de vérification</label>
+                <p>Un code de vérification a été envoyé.</p>
                 <input type="text" />
-                <button type="button">Confirm Code</button>
+                <button type="button">Confirmer le code</button>
               </>
             )}
           </form>

@@ -55,139 +55,154 @@ function PrivacyPolicyContent() {
       </div>
 
       <div className="policy">
-        <h1>Privacy Policy</h1>
-        <h4>Last updated : 20th of October 2026</h4>
+        <h1>Politique de confidentialité</h1>
+        <h4>Dernière mise à jour : 20 octobre 2026</h4>
 
         <h3>1. Introduction</h3>
         <p>
-          Ustadi (“we”, “us”, “our”) respects your privacy. This policy explains
-          what personal data we collect, why we collect it, how we use and
-          protect it, and what rights you have. By using our website, you agree
-          to this policy.
+          Ustadi (« nous », « notre ») respecte votre vie privée. Cette
+          politique explique quelles données personnelles nous recueillons,
+          pourquoi nous les recueillons, comment nous les utilisons et les
+          protégeons, ainsi que les droits dont vous disposez. En utilisant
+          notre site, vous acceptez cette politique.
         </p>
 
-        <h3>2. Who we are</h3>
+        <h3>2. Qui sommes-nous ?</h3>
         <p>
-          Data controller: YOUR NAME / COMPANY NAME
+          Responsable du traitement : [Nom ou raison sociale à compléter]
           <br />
-          Address: ADDRESS
+          Adresse : [Adresse à compléter]
           <br />
-          Contact: CONTACT EMAIL
+          Contact : [Adresse e-mail à compléter]
         </p>
 
-        <h3>3. Data we collect</h3>
+        <h3>3. Données que nous recueillons</h3>
         <ul>
           <li>
-            Account data: username, e-mail address, and password (stored in
-            hashed form).
+            Données du compte : nom d’utilisateur, adresse e-mail et mot de
+            passe (stocké sous forme hachée).
           </li>
           <li>
-            Verification data: one-time verification codes sent to confirm your
-            account.
+            Données de vérification : codes à usage unique envoyés pour
+            confirmer votre compte.
           </li>
           <li>
-            Technical data: IP address, browser type, device information, and
-            pages visited (if applicable).
+            Données techniques : adresse IP, type de navigateur, informations
+            sur l’appareil et pages consultées, le cas échéant.
           </li>
           <li>
-            Usage data: content you create or actions you perform on the site
-            (if applicable).
+            Données d’utilisation : contenu que vous créez ou actions que vous
+            effectuez sur le site, le cas échéant.
           </li>
-          <li>Cookies: see section 8.</li>
+          <li>Témoins de connexion : voir la section 8.</li>
         </ul>
         <p>
-          We do not knowingly collect sensitive data (health, religion,
-          biometrics, etc.).
+          Nous ne recueillons pas sciemment de données sensibles (santé,
+          religion, données biométriques, etc.).
         </p>
 
-        <h3>4. How we use your data</h3>
+        <h3>4. Utilisation de vos données</h3>
         <ul>
-          <li>Create and manage your account.</li>
-          <li>Verify your identity and secure your account.</li>
-          <li>Provide and improve our services.</li>
+          <li>Créer et gérer votre compte.</li>
+          <li>Vérifier votre identité et sécuriser votre compte.</li>
+          <li>Fournir et améliorer nos services.</li>
           <li>
-            Send service messages (verification codes, security alerts, policy
-            updates).
+            Vous envoyer des messages liés au service (codes de vérification,
+            alertes de sécurité et mises à jour de la politique).
           </li>
-          <li>Prevent fraud and abuse.</li>
-          <li>Comply with legal obligations.</li>
+          <li>Prévenir la fraude et les abus.</li>
+          <li>Respecter nos obligations légales.</li>
         </ul>
 
-        <h3>5. Legal basis</h3>
+        <h3>5. Base juridique</h3>
         <p>
-          We process your data based on your consent, the need to provide the
-          service you requested, our legitimate interest in securing and
-          improving the site, and legal obligations.
+          Nous traitons vos données sur la base de votre consentement, de la
+          nécessité de fournir le service demandé, de notre intérêt légitime à
+          sécuriser et améliorer le site, ainsi que de nos obligations légales.
         </p>
 
-        <h3>6. Sharing your data</h3>
-        <p>We do not sell your personal data. We may share it only with:</p>
+        <h3>6. Partage de vos données</h3>
+        <p>
+          Nous ne vendons pas vos données personnelles. Nous pouvons uniquement
+          les partager avec :
+        </p>
         <ul>
           <li>
-            Service providers that help us operate the site (hosting, e-mail
-            delivery, analytics): LIST PROVIDERS.
+            Les prestataires qui nous aident à exploiter le site (hébergement,
+            envoi d’e-mails, mesure d’audience) : [Prestataires à préciser].
           </li>
-          <li>Authorities, when required by law.</li>
+          <li>Les autorités, lorsque la loi l’exige.</li>
         </ul>
 
-        <h3>7. Data retention</h3>
+        <h3>7. Conservation des données</h3>
         <p>
-          We keep your data only as long as your account is active or as needed
-          to provide the service. You can ask for deletion at any time. Some
-          data may be kept longer when the law requires it. Verification codes
-          expire after DURATION.
+          Nous conservons vos données tant que votre compte est actif ou aussi
+          longtemps que nécessaire pour fournir le service. Vous pouvez
+          demander leur suppression à tout moment. Certaines données peuvent
+          être conservées plus longtemps lorsque la loi l’exige. Les codes de
+          vérification expirent après [Durée à préciser].
         </p>
 
-        <h3>8. Cookies</h3>
+        <h3>8. Témoins de connexion</h3>
         <p>
-          We use cookies for essential functions (login session, security) and,
-          if applicable, analytics. You can block or delete cookies in your
-          browser settings, but some features may stop working.
+          Nous utilisons des témoins de connexion pour les fonctions
+          essentielles (session de connexion, sécurité) et, le cas échéant, la
+          mesure d’audience. Vous pouvez les bloquer ou les supprimer dans les
+          paramètres de votre navigateur, mais certaines fonctionnalités
+          pourraient ne plus fonctionner.
         </p>
 
-        <h3>9. Security</h3>
+        <h3>9. Sécurité</h3>
         <p>
-          We use measures such as HTTPS encryption, password hashing, and access
-          controls. No system is 100% secure, but we work to protect your data
-          against unauthorized access, loss, or misuse.
+          Nous mettons en œuvre des mesures telles que le chiffrement HTTPS, le
+          hachage des mots de passe et des contrôles d’accès. Aucun système
+          n’est totalement sécurisé, mais nous faisons le nécessaire pour
+          protéger vos données contre tout accès non autorisé, toute perte ou
+          toute utilisation abusive.
         </p>
 
-        <h3>10. Your rights</h3>
-        <p>Depending on your country, you may have the right to:</p>
+        <h3>10. Vos droits</h3>
+        <p>Selon votre pays, vous pouvez disposer du droit de :</p>
         <ul>
-          <li>Access your data.</li>
-          <li>Correct inaccurate data.</li>
-          <li>Delete your data.</li>
-          <li>Restrict or object to processing.</li>
-          <li>Withdraw consent at any time.</li>
-          <li>Receive a copy of your data (portability).</li>
+          <li>Accéder à vos données.</li>
+          <li>Rectifier les données inexactes.</li>
+          <li>Demander la suppression de vos données.</li>
+          <li>Limiter le traitement de vos données ou vous y opposer.</li>
+          <li>Retirer votre consentement à tout moment.</li>
+          <li>Recevoir une copie de vos données (portabilité).</li>
         </ul>
         <p>
-          To exercise these rights, contact us at CONTACT EMAIL. We will answer
-          within 30 days.
+          Pour exercer ces droits, contactez-nous à [Adresse e-mail à
+          compléter]. Nous vous répondrons dans un délai de 30 jours.
         </p>
 
-        <h3>11. Children</h3>
+        <h3>11. Enfants</h3>
         <p>
-          Ustadi is not intended for children under AGE (usually 13 or 16). We
-          do not knowingly collect their data. If you believe a child has given
-          us data, contact us and we will delete it.
+          Ustadi n’est pas destiné aux enfants de moins de [Âge minimum à
+          préciser]. Nous ne recueillons pas sciemment leurs données. Si vous
+          pensez qu’un enfant nous a communiqué des données, contactez-nous et
+          nous les supprimerons.
         </p>
 
-        <h3>12. International transfers</h3>
+        <h3>12. Transferts internationaux</h3>
         <p>
-          If your data is processed outside your country, we ensure appropriate
-          safeguards are in place (if applicable).
+          Si vos données sont traitées en dehors de votre pays, nous veillons,
+          le cas échéant, à ce que des garanties appropriées soient mises en
+          place.
         </p>
 
-        <h3>13. Changes to this policy</h3>
+        <h3>13. Modifications de cette politique</h3>
         <p>
-          We may update this policy. The “Last updated” date shows the latest
-          version, and we will notify you of significant changes.
+          Nous pouvons mettre à jour cette politique. La date de dernière mise
+          à jour indique la version la plus récente. Nous vous informerons de
+          toute modification importante.
         </p>
 
         <h3>14. Contact</h3>
-        <p>For any question about this policy: CONTACT EMAIL</p>
+        <p>
+          Pour toute question concernant cette politique : [Adresse e-mail à
+          compléter].
+        </p>
       </div>
       <div className="footer">
         <div className="footer-top">
@@ -241,7 +256,7 @@ function PrivacyPolicyContent() {
 
 export default function PrivacyPolicy() {
   return (
-    <Suspense fallback={<p>Loading...</p>}>
+    <Suspense fallback={<p>Chargement...</p>}>
       <PrivacyPolicyContent />
     </Suspense>
   );
