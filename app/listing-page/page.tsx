@@ -60,7 +60,7 @@ export function ListingPageContent() {
 
     let ignore = false;
 
-    fetch(`/api/listing-page?id=${encodeURIComponent(id)}`)
+    fetch(`/api/listing-page?listing_id=${encodeURIComponent(id)}`)
       .then((res) => {
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
@@ -91,7 +91,7 @@ export function ListingPageContent() {
 
     let ignore = false;
 
-    fetch(`/api/tutors?id=${encodeURIComponent(String(authorId))}`)
+    fetch(`/api/tutors?id=${encodeURIComponent(authorId)}`)
       .then((res) => {
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);

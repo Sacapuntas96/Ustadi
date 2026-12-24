@@ -4,7 +4,7 @@ import { NextResponse, NextRequest } from "next/server";
 export async function GET(req: NextRequest) {
   const sql = neon(process.env.DATABASE_URL!);
 
-  const listing_id = req.nextUrl.searchParams.get("author_id");
+  const listing_id = req.nextUrl.searchParams.get("listing_id");
   const subject = req.nextUrl.searchParams.get("subject");
   const location = req.nextUrl.searchParams.get("location");
   const grade = req.nextUrl.searchParams.get("grade");
@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
   const listings = await sql`
       SELECT listing_id, title, publish_date, author_id, type, subject, location, grade, hourly_price, description
       FROM listings
-      WHERE (${listing_id}::int IS NULL OR author_id = ${listing_id})
+      WHERE (${listing_id}::int IS NULL OR listing_id = ${listing_id})
         AND (${subject}::text IS NULL OR subject = ${subject})
         AND (${location}::text IS NULL OR location = ${location})
         AND (${grade}::text IS NULL OR grade = ${grade})
