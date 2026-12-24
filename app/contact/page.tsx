@@ -54,7 +54,7 @@ function ContactContent() {
           </>)}
           {session?.user && (
             <>
-              <button className="login">Poster une annonce</button>
+              <Link className="nav-link" href="/listing-creation"><button className="login">Poster une annonce</button></Link>
               <button className="profile"></button>
             </>
           )}

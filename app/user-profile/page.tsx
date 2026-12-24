@@ -101,7 +101,7 @@ export function UserProfileContent() {
           <Link href={"/auth/sign-up"} className="nav-link">
             <button className="signup">S&apos;inscrire</button>
           </Link>
-          <button className="login">Poster une annonce</button>
+          <Link className="nav-link" href="/listing-creation"><button className="login">Poster une annonce</button></Link>
           <div className="profile"></div>
         </div>
       </div>
