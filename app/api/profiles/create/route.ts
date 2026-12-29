@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
       { status: 400 },
     );
   } catch (error) {
-    console.error("POST api/sign-in error : ", error);
+    console.error("POST /api/profiles/create error:", error);
     return NextResponse.json(
       { error: "Impossible d’enregistrer le profil." },
       { status: 500 },

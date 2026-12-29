@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth/client";
+import { AuthFormSkeleton } from "@/components/Skeletons";
 
 interface errors {
   email?: boolean;
@@ -23,8 +24,6 @@ export function LoginContent() {
   const [submitting, setSubmitting] = useState(false);
 
   const hasSignedUp = useSearchParams()?.get("signed_in") || "";
-
-  const prevousPage = useSearchParams()?.get("previous") || "/";
 
   const email_error = (mail: string) => {
     return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail.trim());
@@ -67,7 +66,7 @@ export function LoginContent() {
           return;
         }
 
-        router.push(prevousPage);
+        router.push("/");
         router.refresh();
       } catch {
         setAuthError("Impossible de vous connecter. Veuillez réessayer.");
@@ -123,7 +122,7 @@ return (
             <button type="submit" disabled={submitting}>
               {submitting ? "Connexion..." : "Se connecter"}
             </button>
-            <Link href={"/auth/sign-up"} className="nav-link"><p>Tu n&apos;as pas encore de compte ?</p></Link>
+            <Link href={"/signup"} className="nav-link"><p>Tu n&apos;as pas encore de compte ?</p></Link>
           </form>
           {hasSignedUp && (
             <div className="signup-confirmation">
@@ -138,7 +137,7 @@ return (
 
 export default function Login() {
   return (
-    <Suspense fallback={<p>Chargement...</p>}>
+    <Suspense fallback={<AuthFormSkeleton />}>
       <LoginContent />
     </Suspense>
   );

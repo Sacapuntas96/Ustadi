@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useState, FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth/client";
+import { AuthFormSkeleton } from "@/components/Skeletons";
 
 const MIN_AGE = 16;
 
@@ -120,7 +121,7 @@ function SigninContent() {
       }
 
       if (data?.user?.id) {
-        const profileRes = await fetch("/api/sign-up", {
+        const profileRes = await fetch("/api/profiles/create", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -144,7 +145,7 @@ function SigninContent() {
       }
 
       setSubmitting(false);
-      router.push("/auth/login?signed_in=true");
+      router.push("/?signed_in=true");
       router.refresh();
     }
     catch {
@@ -220,7 +221,7 @@ function SigninContent() {
             />
             {errors.birth_date && (
               <p className="error">
-                Doit être entre {MIN_AGE} et 100 ans
+                L&apos;âge doit être compris entre {MIN_AGE} et 100 ans.
               </p>
             )}
           </div>
@@ -276,7 +277,7 @@ function SigninContent() {
               onChange={(e) => setPasswordConfirm(e.target.value)}
               required
             />
-            {errors.confirm && <p className="error">Les deux mots de passe ne sont pas similaires</p>}
+            {errors.confirm && <p className="error">Les mots de passe ne correspondent pas.</p>}
           </div>
 
           {authError && <p className="error">{authError}</p>}
@@ -285,7 +286,7 @@ function SigninContent() {
             {submitting ? "Création du compte..." : "Créer un compte"}
           </button>
 
-          <Link href="/auth/login" className="nav-link">
+          <Link href="/login" className="nav-link">
             <p>Tu as déjà un compte ? Connecte-toi</p>
           </Link>
         </form>
@@ -296,15 +297,7 @@ function SigninContent() {
 
 export default function Signin() {
   return (
-    <Suspense
-      fallback={
-        <div className="container">
-          <div className="filler">
-            <div className="loader" />
-          </div>
-        </div>
-      }
-    >
+    <Suspense fallback={<AuthFormSkeleton />}>
       <SigninContent />
     </Suspense>
   );

@@ -4,11 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { authClient } from "@/lib/auth/client";
+import { useUserRole } from "@/lib/auth/use-user-role";
 
 export default function GetHelp() {
   const pathname = usePathname();
   const [review_content, setReviewContent] = useState("");
   const { data: session, isPending } = authClient.useSession();
+  const { isTutor } = useUserRole(session?.user?.id);
 
   return (
     <>
@@ -20,7 +22,7 @@ export default function GetHelp() {
               <p>Accueil</p>
             </button>
           </Link>
-          <Link href={"/listing"} className="nav-link">
+          <Link href={"/listings"} className="nav-link">
             <button>
               <p>Annonces</p>
             </button>
@@ -30,7 +32,7 @@ export default function GetHelp() {
               <p>Contact</p>
             </button>
           </Link>
-          <Link href={"/get-help"} className="nav-link">
+          <Link href={"/help"} className="nav-link">
             <button className="is-active">
               <p>Aide</p>
             </button>
@@ -38,17 +40,21 @@ export default function GetHelp() {
         </div>
         <div className="account">
           {!session?.user && (<>
-          <Link href={`/auth/login?previous=${pathname}`} className="nav-link">
+          <Link href={`/login?previous=${pathname}`} className="nav-link">
             <button className="login">Se connecter</button>
           </Link>
-          <Link href={"/auth/sign-up"} className="nav-link">
+          <Link href={"/signup"} className="nav-link">
             <button className="signup">S&apos;inscrire</button>
           </Link>
           </>)}
           {session?.user && (
             <>
-              <Link className="nav-link" href="/listing-creation"><button className="login">Poster une annonce</button></Link>
-              <button className="profile"></button>
+              {isTutor && (
+                <Link className="nav-link" href="/listings/create"><button className="login">Poster une annonce</button></Link>
+              )}
+              <Link href={`/profile/${session.user.id}`} aria-label="Mon profil">
+                <div className="profile"></div>
+              </Link>
             </>
           )}
         </div>
@@ -69,10 +75,9 @@ export default function GetHelp() {
         <p>
           L’inscription se fait avec une adresse e-mail valide ou un numéro de
           téléphone. Une fois connecté, complète ton profil : ton niveau
-          (collège, lycée, supérieur), les Annonces qui t’intéressent et ta
-          ville. Un profil complet permet aux tuteurs de mieux répondre à tes
-          demandes et t’évite de répéter les mêmes informations à chaque
-          contact.
+          (collège, lycée, supérieur), les annonces qui t’intéressent et ta
+          ville. Un profil complet aide les professeurs à mieux répondre à tes
+          demandes.
         </p>
 
         <h2>Rechercher un tuteur</h2>
@@ -97,11 +102,11 @@ export default function GetHelp() {
         <h2>Paiement et tarifs</h2>
         <p>
           Les tarifs sont fixés par chaque tuteur et affichés clairement sur son
-          annonce, en dirhams par heure. Ustadi ne prélève pas de frais cachés :
-          le montant affiché est celui que tu paieras. Le paiement se règle
-          directement avec le tuteur selon le mode convenu (espèces, virement ou
-          paiement en ligne si le tuteur le propose). Demande toujours un reçu
-          ou une confirmation écrite après paiement.
+          annonce, en dirhams par heure. Pas de frais cachés : tu paies le
+          montant affiché. Le paiement se règle directement avec le tuteur selon
+          le mode convenu (espèces, virement ou paiement en ligne si le tuteur
+          le propose). Demande toujours un reçu ou une confirmation écrite après
+          paiement.
         </p>
 
         <h2>Gérer ton compte et tes réservations</h2>
@@ -141,7 +146,7 @@ export default function GetHelp() {
           page « Contact ». Décris ton problème en précisant ton nom
           d’utilisateur et l’appareil que tu utilises (téléphone ou ordinateur)
           : cela nous aide à répondre plus vite. L’équipe répond du lundi au
-          vendredi, de 9h à 18h.
+          vendredi, de 9 h à 18 h.
         </p>
       </div>
 
@@ -161,7 +166,7 @@ export default function GetHelp() {
                 type="text"
                 value={review_content}
                 onChange={(e) => setReviewContent(e.target.value)}
-                placeholder="Je pense que..."
+                placeholder="Écris ton avis..."
               />
               <Link href={`/contact?content=${review_content}`}>
                 <button>Envoyer</button>
@@ -172,14 +177,14 @@ export default function GetHelp() {
           <div className="footer-links">
             <div className="footer-column">
               <h2>Assistance</h2>
-              <Link href={"/get-help"} className="nav-link">
+              <Link href={"/help"} className="nav-link">
                 <button>Obtenir de l&apos;aide</button>
               </Link>
               <button>Comment ça marche</button>
             </div>
             <div className="footer-column">
               <h2>Mentions légales</h2>
-              <Link href="/privacy-policy" className="nav-link">
+              <Link href="/privacy" className="nav-link">
                 <button>Politique de confidentialité</button>
               </Link>
             </div>
@@ -188,7 +193,7 @@ export default function GetHelp() {
 
         <div className="footer-bottom">
           <span>© 2026 Ustadi. Tous droits réservés.</span>
-          <span>Fabriqué au Maroc 🇲🇦</span>
+          <span>Fabriqué au Maroc</span>
         </div>
       </div>
     </>

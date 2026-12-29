@@ -4,6 +4,12 @@ import { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth/client";
+import { useUserRole } from "@/lib/auth/use-user-role";
+import {
+  ListingsGridSkeleton,
+  ListingsPageSkeleton,
+} from "@/components/Skeletons";
+import { GRADES, SUBJECTS } from "@/lib/constants";
 
 interface listing {
   listing_id: number;
@@ -20,42 +26,6 @@ interface listing {
 
 function ListingContent() {
   const pathname = usePathname();
-  const SUBJECTS = [
-    "Français",
-    "Arabe",
-    "Amazighe",
-    "Anglais",
-    "Espagnol",
-    "Mathématiques",
-    "Physique-Chimie",
-    "Sciences de la Vie et de la Terre (SVT)",
-    "Histoire-Géographie",
-    "Éducation islamique",
-    "Philosophie",
-    "Informatique",
-    "Technologie",
-    "Éducation physique et sportive",
-    "Éducation artistique",
-  ];
-
-  const GRADES = [
-    "CP",
-    "CE1",
-    "CE2",
-    "CM1",
-    "CM2",
-    "6ème",
-    "5ème",
-    "4ème",
-    "3ème",
-    "Seconde",
-    "Première",
-    "Terminale",
-    "Bac+1",
-    "Bac+2",
-    "Bac+3",
-  ];
-
   const CITIES = [
     "Casablanca",
     "Rabat",
@@ -111,6 +81,7 @@ function ListingContent() {
   const [isLoading, setIsLoading] = useState(true);
 
   const { data: session, isPending } = authClient.useSession();
+  const { isTutor } = useUserRole(session?.user?.id);
   const [review_content, setReviewContent] = useState("");
 
   const closeAll = () => {
@@ -177,7 +148,7 @@ function ListingContent() {
               <p>Accueil</p>
             </button>
           </Link>
-          <Link href={"/listing"} className="nav-link">
+          <Link href={"/listings"} className="nav-link">
             <button className="is-active">
               <p>Annonces</p>
             </button>
@@ -187,7 +158,7 @@ function ListingContent() {
               <p>Contact</p>
             </button>
           </Link>
-          <Link href={"/get-help"} className="nav-link">
+          <Link href={"/help"} className="nav-link">
             <button>
               <p>Aide</p>
             </button>
@@ -195,17 +166,21 @@ function ListingContent() {
         </div>
         <div className="account">
           {!session?.user && (<>
-          <Link href={`/auth/login?previous=${pathname}`} className="nav-link">
+          <Link href={`/login?previous=${pathname}`} className="nav-link">
             <button className="login">Se connecter</button>
           </Link>
-          <Link href={"/auth/sign-up"} className="nav-link">
+          <Link href={"/signup"} className="nav-link">
             <button className="signup">S&apos;inscrire</button>
           </Link>
           </>)}
           {session?.user && (
             <>
-              <Link className="nav-link" href="/listing-creation"><button className="login">Poster une annonce</button></Link>
-              <button className="profile"></button>
+              {isTutor && (
+                <Link className="nav-link" href="/listings/create"><button className="login">Poster une annonce</button></Link>
+              )}
+              <Link href={`/profile/${session.user.id}`} aria-label="Mon profil">
+                <div className="profile"></div>
+              </Link>
             </>
           )}
         </div>
@@ -221,7 +196,7 @@ function ListingContent() {
           <div className="search-bar">
             <input
               type="text"
-              placeholder="Rechercher par sujet, nom ou ville…"
+              placeholder="Matière, nom ou ville..."
               value={tempQuery}
               onChange={(e) => {
                 setTempQuery(e.target.value);
@@ -243,7 +218,7 @@ function ListingContent() {
                 setMinPrice(min_price);
               }}
             >
-              Recherche
+              Rechercher
             </button>
           </div>
         </div>
@@ -292,7 +267,7 @@ function ListingContent() {
                 setGradeHover(next);
               }}
             >
-              <p>{selectedGrade == "" ? "Classe" : selectedGrade}</p>
+              <p>{selectedGrade == "" ? "Niveau" : selectedGrade}</p>
               <ul
                 className={`dropdown-menu ${gradeHover ? "open" : ""}`}
                 onMouseLeave={() => setGradeHover(false)}
@@ -446,7 +421,7 @@ function ListingContent() {
             }}
           >
             {isLoading ? (
-              <div className="loader"></div>
+              <ListingsGridSkeleton />
             ) : (
               <div className="listing">
                 {listings.length === 0 ? (
@@ -469,7 +444,7 @@ function ListingContent() {
                         fontSize: 14,
                       }}
                     >
-                      Aucune annonce n&apos;existe.
+                      Aucune annonce pour le moment.
                     </p>
                   )
                 ) : (
@@ -491,7 +466,7 @@ function ListingContent() {
                       : setPageNumber((prev) => prev)
                   }
                 >
-                  Retour
+                  Précédent
                 </button>
                 <button
                   onClick={() =>
@@ -524,7 +499,7 @@ function ListingContent() {
                 type="text"
                 value={review_content}
                 onChange={(e) => setReviewContent(e.target.value)}
-                placeholder="Je pense que..."
+                placeholder="Écris ton avis..."
               />
               <Link href={`/contact?content=${review_content}`}>
                 <button>Envoyer</button>
@@ -535,14 +510,14 @@ function ListingContent() {
           <div className="footer-links">
             <div className="footer-column">
               <h2>Assistance</h2>
-              <Link href={"/get-help"} className="nav-link">
+              <Link href={"/help"} className="nav-link">
                 <button>Obtenir de l&apos;aide</button>
               </Link>
               <button>Comment ça marche</button>
             </div>
             <div className="footer-column">
               <h2>Mentions légales</h2>
-              <Link href="/privacy-policy" className="nav-link">
+              <Link href="/privacy" className="nav-link">
                 <button>Politique de confidentialité</button>
               </Link>
             </div>
@@ -551,7 +526,7 @@ function ListingContent() {
 
         <div className="footer-bottom">
           <span>© 2026 Ustadi. Tous droits réservés.</span>
-          <span>Fabriqué au Maroc 🇲🇦</span>
+          <span>Fabriqué au Maroc</span>
         </div>
       </div>
     </>
@@ -560,7 +535,7 @@ function ListingContent() {
 
 function ListingCard({ element }: { element: listing }) {
   return (
-    <Link href={`/listing-page?id=${element.listing_id}`} className="nav-link">
+    <Link href={`/listings/${element.listing_id}`} className="nav-link">
       <div className="posting">
         <h4>{element.title}</h4>
         <div className="posting-details">
@@ -588,7 +563,7 @@ function ListingCard({ element }: { element: listing }) {
 
 export default function Listing() {
   return (
-    <Suspense fallback={<p>Chargement...</p>}>
+    <Suspense fallback={<ListingsPageSkeleton />}>
       <ListingContent />
     </Suspense>
   );

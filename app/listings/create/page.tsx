@@ -3,43 +3,13 @@ import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth/client";
+import { useUserRole } from "@/lib/auth/use-user-role";
 import { useRouter } from "next/navigation";
-
-const SUBJECTS = [
-  "Français",
-  "Arabe",
-  "Amazighe",
-  "Anglais",
-  "Espagnol",
-  "Mathématiques",
-  "Physique-Chimie",
-  "Sciences de la Vie et de la Terre (SVT)",
-  "Histoire-Géographie",
-  "Éducation islamique",
-  "Philosophie",
-  "Informatique",
-  "Technologie",
-  "Éducation physique et sportive",
-  "Éducation artistique",
-];
-
-const GRADES = [
-  "CP",
-  "CE1",
-  "CE2",
-  "CM1",
-  "CM2",
-  "6ème",
-  "5ème",
-  "4ème",
-  "3ème",
-  "Seconde",
-  "Première",
-  "Terminale",
-  "Bac+1",
-  "Bac+2",
-  "Bac+3",
-];
+import {
+  ListingCreationPageSkeleton,
+  ListingCreationSkeleton,
+} from "@/components/Skeletons";
+import { GRADES, SUBJECTS } from "@/lib/constants";
 
 const COURSE_TYPES = ["En ligne", "Présentiel", "Hybride"];
 
@@ -85,6 +55,8 @@ export function ListingCreationContent() {
   const router = useRouter();
   const pathname = usePathname();
   const { data: session, isPending } = authClient.useSession();
+  const { isTutor, isLoading: isRoleLoading } = useUserRole(session?.user?.id);
+  const [submitError, setSubmitError] = useState("");
 
   const [review_content, setReviewContent] = useState("");
   const [title, setTitle] = useState("");
@@ -122,10 +94,16 @@ export function ListingCreationContent() {
     });
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     const nextErrors: FieldErrors = {};
 
     event.preventDefault();
+    setSubmitError("");
+
+    if (!isTutor || !session?.user?.id) {
+      setSubmitError("Seuls les professeurs peuvent publier une annonce.");
+      return;
+    }
 
     if (!title.trim()) nextErrors.title = "Veuillez saisir un titre.";
     if (!selectedSubject) nextErrors.subject = "Veuillez choisir une matière.";
@@ -138,12 +116,16 @@ export function ListingCreationContent() {
     if (!description.trim()) {
       nextErrors.description = "Veuillez saisir une description.";
     }
-    if(title.trim() && selectedCity && selectedGrade && selectedSubject && selectedType && hourlyPrice.trim() && description.trim()){
-      fetch("/api/listing-creation", {
+
+    setErrors(nextErrors);
+
+    if (Object.keys(nextErrors).length > 0) return;
+
+    try {
+      const response = await fetch("/api/listings/create", {
         method: "POST",
-        headers: {"Content-Type" : "application/json"},
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          author_id: session?.user?.id,
           title: title,
           grade: selectedGrade,
           subject: selectedSubject,
@@ -151,12 +133,21 @@ export function ListingCreationContent() {
           hourly_price: hourlyPrice.trim(),
           city: selectedCity,
           description: description.trim(),
-        })
-      })
-      router.push(`/user-profile?id=${session?.user?.id}`)
-    }
+        }),
+      });
 
-    setErrors(nextErrors);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setSubmitError(
+          data.error || "Impossible d’enregistrer l’annonce.",
+        );
+        return;
+      }
+
+      router.push(`/profile/${session.user.id}`);
+    } catch {
+      setSubmitError("Impossible d’enregistrer l’annonce.");
+    }
   };
 
   useEffect(() => {
@@ -183,7 +174,7 @@ export function ListingCreationContent() {
               <p>Accueil</p>
             </button>
           </Link>
-          <Link href="/listing" className="nav-link">
+          <Link href="/listings" className="nav-link">
             <button type="button">
               <p>Annonces</p>
             </button>
@@ -193,7 +184,7 @@ export function ListingCreationContent() {
               <p>Contact</p>
             </button>
           </Link>
-          <Link href="/get-help" className="nav-link">
+          <Link href="/help" className="nav-link">
             <button type="button">
               <p>Aide</p>
             </button>
@@ -203,14 +194,14 @@ export function ListingCreationContent() {
           {!isPending && !session?.user && (
             <>
               <Link
-                href={`/auth/login?previous=${encodeURIComponent(pathname ?? "/")}`}
+                href={`/login?previous=${encodeURIComponent(pathname ?? "/")}`}
                 className="nav-link"
               >
                 <button type="button" className="login">
                   Se connecter
                 </button>
               </Link>
-              <Link href="/auth/sign-up" className="nav-link">
+              <Link href="/signup" className="nav-link">
                 <button type="button" className="signup">
                   S&apos;inscrire
                 </button>
@@ -219,16 +210,38 @@ export function ListingCreationContent() {
           )}
           {!isPending && session?.user && (
             <>
-              <button type="button" className="login">
-                Poster une annonce
-              </button>
-              <button type="button" className="profile"></button>
+              {isTutor && (
+                <button type="button" className="login">
+                  Poster une annonce
+                </button>
+              )}
+              <Link href={`/profile/${session.user.id}`} aria-label="Mon profil">
+                <div className="profile"></div>
+              </Link>
             </>
           )}
         </div>
       </div>
 
       <div className="listing-creation-content">
+        {isPending || isRoleLoading ? (
+          <ListingCreationSkeleton />
+        ) : !isTutor ? (
+          <div className="missing-user-container">
+            <h1>Accès refusé</h1>
+            <h2>
+              Seuls les professeurs peuvent publier une annonce sur Ustadi.
+            </h2>
+            <div className="missing-user-actions">
+              <Link href="/listings" className="nav-link">
+                <button type="button">Retour aux annonces</button>
+              </Link>
+              <Link href="/" className="nav-link">
+                <button type="button">Accueil</button>
+              </Link>
+            </div>
+          </div>
+        ) : (
         <div className="listing-creation-container">
           <h1>Publier une annonce</h1>
           <form
@@ -447,9 +460,11 @@ export function ListingCreationContent() {
               )}
             </div>
 
+            {submitError && <p className="error">{submitError}</p>}
             <button type="submit">Publier</button>
           </form>
         </div>
+        )}
       </div>
 
       <div className="footer">
@@ -468,7 +483,7 @@ export function ListingCreationContent() {
                 type="text"
                 value={review_content}
                 onChange={(e) => setReviewContent(e.target.value)}
-                placeholder="Je pense que..."
+                placeholder="Écris ton avis..."
               />
               <Link
                 href={`/contact?content=${encodeURIComponent(review_content)}`}
@@ -481,14 +496,14 @@ export function ListingCreationContent() {
           <div className="footer-links">
             <div className="footer-column">
               <h2>Assistance</h2>
-              <Link href="/get-help" className="nav-link">
+              <Link href="/help" className="nav-link">
                 <button type="button">Obtenir de l&apos;aide</button>
               </Link>
               <button type="button">Comment ça marche</button>
             </div>
             <div className="footer-column">
               <h2>Mentions légales</h2>
-              <Link href="/privacy-policy" className="nav-link">
+              <Link href="/privacy" className="nav-link">
                 <button type="button">Politique de confidentialité</button>
               </Link>
             </div>
@@ -506,7 +521,7 @@ export function ListingCreationContent() {
 
 export default function ListingCreation() {
   return (
-    <Suspense fallback={<p>Chargement...</p>}>
+    <Suspense fallback={<ListingCreationPageSkeleton />}>
       <ListingCreationContent />
     </Suspense>
   );

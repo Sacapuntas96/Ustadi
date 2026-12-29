@@ -12,6 +12,7 @@ export async function GET(req: NextRequest) {
   const min_price = req.nextUrl.searchParams.get("min_price");
   const max_price = req.nextUrl.searchParams.get("max_price");
   const query = req.nextUrl.searchParams.get("query");
+  const author_id = req.nextUrl.searchParams.get("author_id");
 
   const final_query = query ? `%${query}%` : null;
 
@@ -22,6 +23,7 @@ export async function GET(req: NextRequest) {
       SELECT listing_id, title, publish_date, author_id, type, subject, location, grade, hourly_price, description
       FROM listings
       WHERE (${listing_id}::int IS NULL OR listing_id = ${listing_id})
+        AND (${author_id}::text IS NULL OR author_id = ${author_id})
         AND (${subject}::text IS NULL OR subject = ${subject})
         AND (${location}::text IS NULL OR location = ${location})
         AND (${grade}::text IS NULL OR grade = ${grade})

@@ -4,11 +4,14 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { usePathname } from "next/navigation";
 import { authClient } from "@/lib/auth/client";
+import { useUserRole } from "@/lib/auth/use-user-role";
+import { PrivacyPageSkeleton } from "@/components/Skeletons";
 
 function PrivacyPolicyContent() {
   const pathname = usePathname()
   const [review_content, setReviewContent] = useState("");
     const { data: session, isPending } = authClient.useSession();
+    const { isTutor } = useUserRole(session?.user?.id);
   
   return (
     <>
@@ -20,7 +23,7 @@ function PrivacyPolicyContent() {
               <p>Accueil</p>
             </button>
           </Link>
-          <Link href={"/listing"} className="nav-link">
+          <Link href={"/listings"} className="nav-link">
             <button>
               <p>Annonces</p>
             </button>
@@ -30,7 +33,7 @@ function PrivacyPolicyContent() {
               <p>Contact</p>
             </button>
           </Link>
-          <Link href={"/get-help"} className="nav-link">
+          <Link href={"/help"} className="nav-link">
             <button>
               <p>Aide</p>
             </button>
@@ -38,17 +41,21 @@ function PrivacyPolicyContent() {
         </div>
         <div className="account">
           {!session?.user && (<>
-          <Link href={`/auth/login?previous=${pathname}`} className="nav-link">
+          <Link href={`/login?previous=${pathname}`} className="nav-link">
             <button className="login">Se connecter</button>
           </Link>
-          <Link href={"/auth/sign-up"} className="nav-link">
+          <Link href={"/signup"} className="nav-link">
             <button className="signup">S&apos;inscrire</button>
           </Link>
           </>)}
           {session?.user && (
             <>
-              <Link className="nav-link" href="/listing-creation"><button className="login">Poster une annonce</button></Link>
-              <button className="profile"></button>
+              {isTutor && (
+                <Link className="nav-link" href="/listings/create"><button className="login">Poster une annonce</button></Link>
+              )}
+              <Link href={`/profile/${session.user.id}`} aria-label="Mon profil">
+                <div className="profile"></div>
+              </Link>
             </>
           )}
         </div>
@@ -94,7 +101,7 @@ function PrivacyPolicyContent() {
             Données d’utilisation : contenu que vous créez ou actions que vous
             effectuez sur le site, le cas échéant.
           </li>
-          <li>Témoins de connexion : voir la section 8.</li>
+          <li>Cookies : voir la section 8.</li>
         </ul>
         <p>
           Nous ne recueillons pas sciemment de données sensibles (santé,
@@ -143,13 +150,13 @@ function PrivacyPolicyContent() {
           vérification expirent après [Durée à préciser].
         </p>
 
-        <h3>8. Témoins de connexion</h3>
+        <h3>8. Cookies</h3>
         <p>
-          Nous utilisons des témoins de connexion pour les fonctions
-          essentielles (session de connexion, sécurité) et, le cas échéant, la
-          mesure d’audience. Vous pouvez les bloquer ou les supprimer dans les
-          paramètres de votre navigateur, mais certaines fonctionnalités
-          pourraient ne plus fonctionner.
+          Nous utilisons des cookies pour les fonctions essentielles (session de
+          connexion, sécurité) et, le cas échéant, la mesure d’audience. Vous
+          pouvez les bloquer ou les supprimer dans les paramètres de votre
+          navigateur, mais certaines fonctionnalités pourraient ne plus
+          fonctionner.
         </p>
 
         <h3>9. Sécurité</h3>
@@ -220,7 +227,7 @@ function PrivacyPolicyContent() {
                 type="text"
                 value={review_content}
                 onChange={(e) => setReviewContent(e.target.value)}
-                placeholder="Je pense que..."
+                placeholder="Écris ton avis..."
               />
               <Link href={`/contact?content=${review_content}`}>
                 <button>Envoyer</button>
@@ -231,14 +238,14 @@ function PrivacyPolicyContent() {
           <div className="footer-links">
             <div className="footer-column">
               <h2>Assistance</h2>
-              <Link href={"/get-help"} className="nav-link">
+              <Link href={"/help"} className="nav-link">
                 <button>Obtenir de l&apos;aide</button>
               </Link>
               <button>Comment ça marche</button>
             </div>
             <div className="footer-column">
               <h2>Mentions légales</h2>
-              <Link href="/privacy-policy" className="nav-link">
+              <Link href="/privacy" className="nav-link">
                 <button>Politique de confidentialité</button>
               </Link>
             </div>
@@ -247,7 +254,7 @@ function PrivacyPolicyContent() {
 
         <div className="footer-bottom">
           <span>© 2026 Ustadi. Tous droits réservés.</span>
-          <span>Fabriqué au Maroc 🇲🇦</span>
+          <span>Fabriqué au Maroc</span>
         </div>
       </div>
     </>
@@ -256,7 +263,7 @@ function PrivacyPolicyContent() {
 
 export default function PrivacyPolicy() {
   return (
-    <Suspense fallback={<p>Chargement...</p>}>
+    <Suspense fallback={<PrivacyPageSkeleton />}>
       <PrivacyPolicyContent />
     </Suspense>
   );

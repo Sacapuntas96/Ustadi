@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Ustadi — Trouvez votre professeur particulier",
+  title: "Ustadi - Trouvez votre professeur particulier",
   description: "Trouvez le bon professeur pour chaque matière, au bon prix.",
 };
 

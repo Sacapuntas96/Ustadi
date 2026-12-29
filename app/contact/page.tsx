@@ -3,6 +3,8 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth/client";
+import { useUserRole } from "@/lib/auth/use-user-role";
+import { ContactPageSkeleton } from "@/components/Skeletons";
 
 function ContactContent() {
   const pathname = usePathname();
@@ -14,6 +16,7 @@ function ContactContent() {
   const success = search ? search.get("success") : false;
 
   const { data: session, isPending } = authClient.useSession();
+  const { isTutor } = useUserRole(session?.user?.id);
 
   const router = useRouter();
 
@@ -27,7 +30,7 @@ function ContactContent() {
               <p>Accueil</p>
             </button>
           </Link>
-          <Link href={"/listing"} className="nav-link">
+          <Link href={"/listings"} className="nav-link">
             <button>
               <p>Annonces</p>
             </button>
@@ -37,7 +40,7 @@ function ContactContent() {
               <p>Contact</p>
             </button>
           </Link>
-          <Link href={"/get-help"} className="nav-link">
+          <Link href={"/help"} className="nav-link">
             <button>
               <p>Aide</p>
             </button>
@@ -45,17 +48,21 @@ function ContactContent() {
         </div>
         <div className="account">
           {!session?.user && (<>
-          <Link href={`/auth/login?previous=${pathname}`} className="nav-link">
+          <Link href={`/login?previous=${pathname}`} className="nav-link">
             <button className="login">Se connecter</button>
           </Link>
-          <Link href={"/auth/sign-up"} className="nav-link">
+          <Link href={"/signup"} className="nav-link">
             <button className="signup">S&apos;inscrire</button>
           </Link>
           </>)}
           {session?.user && (
             <>
-              <Link className="nav-link" href="/listing-creation"><button className="login">Poster une annonce</button></Link>
-              <button className="profile"></button>
+              {isTutor && (
+                <Link className="nav-link" href="/listings/create"><button className="login">Poster une annonce</button></Link>
+              )}
+              <Link href={`/profile/${session.user.id}`} aria-label="Mon profil">
+                <div className="profile"></div>
+              </Link>
             </>
           )}
         </div>
@@ -63,18 +70,32 @@ function ContactContent() {
       <main className="contact-content">
         {success && (
           <div className="signing-confirmation">
-            <p>Votre avis a été envoyé avec succès</p>
+            <p>Merci, votre avis a bien été envoyé.</p>
           </div>
         )}
         <section className="contact-container">
           <p className="contact-eyebrow">Contact</p>
-          <h1>Contactez nous</h1>
+          <h1>Contactez-nous</h1>
           <p className="contact-intro">
-            Une question, une suggestion ? Dites-nous ce que vous pensez
-            d&apos;Ustadi, nous lisons chaque message.
+            Une question ou une suggestion ? Écrivez-nous, nous lisons tous les
+            messages.
           </p>
 
-          <Suspense fallback={<p>Chargement...</p>}>
+          <Suspense
+            fallback={
+              <div
+                className="skeleton-stack"
+                role="status"
+                aria-busy="true"
+                aria-label="Chargement du formulaire"
+                style={{ gap: 14 }}
+              >
+                <span className="skeleton" style={{ height: 14, width: 120 }} />
+                <span className="skeleton" style={{ height: 110, width: "100%" }} />
+                <span className="skeleton" style={{ height: 42, width: "100%" }} />
+              </div>
+            }
+          >
             <form
               className="contact-form"
               action={"/"}
@@ -95,14 +116,14 @@ function ContactContent() {
                 id="contact-review"
                 rows={5}
                 maxLength={500}
-                placeholder="Donnez votre avis…"
+                placeholder="Écrivez votre message..."
                 value={review}
                 onChange={(e) => setReview(e.target.value)}
                 style={{ resize: "none" }}
               />
               {messageError && (
                 <p className="error">
-                  L&apos;avis doit faire au moins 15 caractères
+                  L&apos;avis doit contenir au moins 15 caractères.
                 </p>
               )}
               <div className="contact-actions">
@@ -129,14 +150,14 @@ function ContactContent() {
           <div className="footer-links">
             <div className="footer-column">
               <h2>Assistance</h2>
-              <Link href={"/get-help"} className="nav-link">
+              <Link href={"/help"} className="nav-link">
                 <button>Obtenir de l&apos;aide</button>
               </Link>
               <button>Comment ça marche</button>
             </div>
             <div className="footer-column">
               <h2>Mentions légales</h2>
-              <Link href="/privacy-policy" className="nav-link">
+              <Link href="/privacy" className="nav-link">
                 <button>Politique de confidentialité</button>
               </Link>
             </div>
@@ -145,7 +166,7 @@ function ContactContent() {
 
         <div className="footer-bottom">
           <span>© 2026 Ustadi. Tous droits réservés.</span>
-          <span>Fabriqué au Maroc 🇲🇦</span>
+          <span>Fabriqué au Maroc</span>
         </div>
       </div>
     </>
@@ -154,7 +175,7 @@ function ContactContent() {
 
 export default function Contact() {
   return (
-    <Suspense fallback={<p>Chargement...</p>}>
+    <Suspense fallback={<ContactPageSkeleton />}>
       <ContactContent />
     </Suspense>
   );

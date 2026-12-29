@@ -2,8 +2,14 @@
 import { useState, useEffect, Suspense } from "react";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { authClient } from "@/lib/auth/client";
+import { useUserRole } from "@/lib/auth/use-user-role";
+import {
+  ListingDetailContentSkeleton,
+  ListingDetailPageSkeleton,
+  ListingDetailSideSkeleton,
+} from "@/components/Skeletons";
 
 export function ListingPageContent() {
   interface listing_data {
@@ -31,16 +37,15 @@ export function ListingPageContent() {
   const [listingData, setListingData] = useState<listing_data | null>(null);
   const [publisherData, setPublisherData] = useState<user_data>({});
 
-  const searchParams = useSearchParams();
-  const id = searchParams?.get("id");
+  const params = useParams<{ id: string }>();
+  const id = params?.id;
   const authorId = listingData?.author_id;
 
   const { data: session, isPending } = authClient.useSession();
+  const { isTutor } = useUserRole(session?.user?.id);
   const [review_content, setReviewContent] = useState("");
 
-  const fullPath = id
-    ? `${pathname ?? "/"}?id=${encodeURIComponent(id)}`
-    : (pathname ?? "/");
+  const fullPath = pathname ?? "/";
 
   const effectiveIsLoading = id ? isLoading : false;
   const effectiveListingData = id ? listingData : null;
@@ -52,7 +57,7 @@ export function ListingPageContent() {
         dateStyle: "long",
       })
     : "—";
-
+      console.log(id)
   useEffect(() => {
     if (!id) {
       return;
@@ -91,7 +96,7 @@ export function ListingPageContent() {
 
     let ignore = false;
 
-    fetch(`/api/tutors?id=${encodeURIComponent(authorId)}`)
+    fetch(`/api/profiles?id=${encodeURIComponent(authorId)}`)
       .then((res) => {
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
@@ -122,7 +127,7 @@ export function ListingPageContent() {
               <p>Accueil</p>
             </button>
           </Link>
-          <Link href={"/listing"} className="nav-link">
+          <Link href={"/listings"} className="nav-link">
             <button type="button">
               <p>Annonces</p>
             </button>
@@ -132,7 +137,7 @@ export function ListingPageContent() {
               <p>Contact</p>
             </button>
           </Link>
-          <Link href={"/get-help"} className="nav-link">
+          <Link href={"/help"} className="nav-link">
             <button type="button">
               <p>Aide</p>
             </button>
@@ -142,14 +147,14 @@ export function ListingPageContent() {
           {!isPending && !session?.user?.id && (
             <>
               <Link
-                href={`/auth/login?previous=${encodeURIComponent(fullPath)}`}
+                href={`/login?previous=${encodeURIComponent(fullPath)}`}
                 className="nav-link"
               >
                 <button type="button" className="login">
                   Se connecter
                 </button>
               </Link>
-              <Link href={"/auth/sign-up"} className="nav-link">
+              <Link href={"/signup"} className="nav-link">
                 <button type="button" className="signup">
                   S&apos;inscrire
                 </button>
@@ -158,24 +163,30 @@ export function ListingPageContent() {
           )}
           {!isPending && session?.user && (
             <>
-              <button type="button" className="login">
-                Poster une annonce
-              </button>
-              <button type="button" className="profile"></button>
+              {isTutor && (
+                <Link className="nav-link" href="/listings/create">
+                  <button type="button" className="login">
+                    Poster une annonce
+                  </button>
+                </Link>
+              )}
+              <Link href={`/profile/${session.user.id}`} aria-label="Mon profil">
+                <div className="profile"></div>
+              </Link>
             </>
           )}
         </div>
       </div>
 
       <main className="listing-page-container">
-        <Link href="/listing" className="listing-page-back">
+        <Link href="/listings" className="listing-page-back">
           ← Retour aux annonces
         </Link>
 
         <div className="listing-page-grid">
           <article className="listing-page-content">
             {effectiveIsLoading ? (
-              <div className="loader"></div>
+              <ListingDetailContentSkeleton />
             ) : effectiveListingData ? (
               <>
                 <p className="listing-page-eyebrow">
@@ -235,12 +246,10 @@ export function ListingPageContent() {
               </>
             ) : (
               <div className="missing-user-container">
-                <h1>ERREUR</h1>
-                <h2>
-                  L&apos;annonce que vous essayez de chercher n&apos;existe pas
-                </h2>
+                <h1>Erreur</h1>
+                <h2>Cette annonce est introuvable.</h2>
                 <div className="missing-user-actions">
-                  <Link href="/listing" className="nav-link">
+                  <Link href="/listings" className="nav-link">
                     <button type="button">Retour aux annonces</button>
                   </Link>
                   <Link href="/" className="nav-link">
@@ -253,7 +262,7 @@ export function ListingPageContent() {
 
           <aside className="listing-page-side">
             {effectiveIsLoading ? (
-              <div className="loader"></div>
+              <ListingDetailSideSkeleton />
             ) : effectiveListingData ? (
               <>
                 <p className="listing-page-side-label">Tarif</p>
@@ -263,7 +272,7 @@ export function ListingPageContent() {
                 </p>
                 {effectiveListingData.author_id != null && (
                   <Link
-                    href={`/user-profile?id=${encodeURIComponent(String(effectiveListingData.author_id))}`}
+                    href={`/profile/${encodeURIComponent(String(effectiveListingData.author_id))}`}
                   >
                     <button type="button" className="listing-page-cta">
                       Contacter le professeur
@@ -271,12 +280,12 @@ export function ListingPageContent() {
                   </Link>
                 )}
                 <p className="listing-page-note">
-                  Annonce publiée par le professeur{" "}
+                  Publiée par{" "}
                   {effectiveListingData.author_id != null ? (
                     <Link
                       className="nav-link"
-                      style={{ color: "#ff8f3c", fontWeight: 600 }}
-                      href={`/user-profile?id=${encodeURIComponent(String(effectiveListingData.author_id))}`}
+                      style={{ color: "var(--primary)", fontWeight: 600 }}
+                      href={`/profile/${encodeURIComponent(String(effectiveListingData.author_id))}`}
                     >
                       {[
                         effectivePublisherData.last_name,
@@ -320,7 +329,7 @@ export function ListingPageContent() {
                 type="text"
                 value={review_content}
                 onChange={(e) => setReviewContent(e.target.value)}
-                placeholder="Je pense que..."
+                placeholder="Écris ton avis..."
               />
               <Link
                 href={`/contact?content=${encodeURIComponent(review_content)}`}
@@ -333,14 +342,14 @@ export function ListingPageContent() {
           <div className="footer-links">
             <div className="footer-column">
               <h2>Assistance</h2>
-              <Link href={"/get-help"} className="nav-link">
+              <Link href={"/help"} className="nav-link">
                 <button type="button">Obtenir de l&apos;aide</button>
               </Link>
               <button type="button">Comment ça marche</button>
             </div>
             <div className="footer-column">
               <h2>Mentions légales</h2>
-              <Link href="/privacy-policy" className="nav-link">
+              <Link href="/privacy" className="nav-link">
                 <button type="button">Politique de confidentialité</button>
               </Link>
             </div>
@@ -358,7 +367,7 @@ export function ListingPageContent() {
 
 export default function ListingPage() {
   return (
-    <Suspense fallback={<p>Chargement...</p>}>
+    <Suspense fallback={<ListingDetailPageSkeleton />}>
       <ListingPageContent />
     </Suspense>
   );
