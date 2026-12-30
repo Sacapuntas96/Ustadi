@@ -1,5 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 import { NextResponse, NextRequest } from "next/server";
+import { getPaginatedListings } from "@/lib/listings";
 
 export async function GET(req: NextRequest) {
   const sql = neon(process.env.DATABASE_URL!);
@@ -13,6 +14,31 @@ export async function GET(req: NextRequest) {
   const max_price = req.nextUrl.searchParams.get("max_price");
   const query = req.nextUrl.searchParams.get("query");
   const author_id = req.nextUrl.searchParams.get("author_id");
+
+  const pageParam = req.nextUrl.searchParams.get("page");
+  if (pageParam !== null) {
+    const page = Number(pageParam);
+    if (!Number.isInteger(page) || page < 1) {
+      return NextResponse.json({ error: "Invalid page." }, { status: 400 });
+    }
+
+    const minimum = min_price ? Number(min_price) : 0;
+    const maximum = max_price ? Number(max_price) : 0;
+    const result = await getPaginatedListings(
+      {
+        subject,
+        location,
+        grade,
+        type,
+        query,
+        minPrice: Number.isFinite(minimum) && minimum > 0 ? minimum : null,
+        maxPrice: Number.isFinite(maximum) && maximum > 0 ? maximum : null,
+      },
+      page,
+    );
+
+    return NextResponse.json(result);
+  }
 
   const final_query = query ? `%${query}%` : null;
 

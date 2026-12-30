@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
 import { auth } from "@/lib/auth/server";
+import {
+    DESCRIPTION_MAX_LENGTH,
+    DESCRIPTION_MIN_LENGTH,
+} from "@/lib/constants";
 
 export async function POST(req : NextRequest){
     try{
@@ -29,9 +33,32 @@ export async function POST(req : NextRequest){
     }
 
     const body = await req.json();
+    const description =
+        typeof body?.description === "string" ? body.description.trim() : null;
+
+    if (description === null) {
+        return NextResponse.json(
+            {error: "Veuillez saisir une description valide."},
+            {status: 400}
+        );
+    }
+
+    if (description.length < DESCRIPTION_MIN_LENGTH) {
+        return NextResponse.json(
+            {error: `La description doit contenir au moins ${DESCRIPTION_MIN_LENGTH} caractères.`},
+            {status: 400}
+        );
+    }
+
+    if (description.length > DESCRIPTION_MAX_LENGTH) {
+        return NextResponse.json(
+            {error: `La description ne peut pas dépasser ${DESCRIPTION_MAX_LENGTH} caractères.`},
+            {status: 400}
+        );
+    }
 
     await sql`INSERT INTO listings (title, author_id, type, subject, location, grade, hourly_price, description) 
-    VALUES (${body.title}, ${session.user.id}, ${body.type}, ${body.subject}, ${body.city}, ${body.grade}, ${Number(body.hourly_price)}, ${body.description});`
+    VALUES (${body.title}, ${session.user.id}, ${body.type}, ${body.subject}, ${body.city}, ${body.grade}, ${Number(body.hourly_price)}, ${description});`
 
     return NextResponse.json({ok: true}, {status: 201})
     }

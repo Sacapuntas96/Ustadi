@@ -140,6 +140,31 @@ export function ListingDetailSideSkeleton() {
   );
 }
 
+export function ListingDetailRelatedSkeleton() {
+  return (
+    <div
+      className="listing-page-related-skeleton"
+      role="status"
+      aria-busy="true"
+      aria-label="Chargement des annonces suggérées"
+    >
+      <span className="skeleton" style={{ height: 19, width: 172 }} />
+      <div className="listing-page-related-skeleton-grid">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div
+            className="listing-page-related-skeleton-card"
+            key={index}
+          >
+            <span className="skeleton" style={{ height: 18, width: "72%" }} />
+            <span className="skeleton" style={{ height: 13, width: "48%" }} />
+            <span className="skeleton" style={{ height: 13, width: "84%" }} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function ProfileSkeleton() {
   return (
     <div role="status" aria-busy="true" aria-label="Chargement du profil">

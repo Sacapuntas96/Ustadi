@@ -1,12 +1,17 @@
 import { NextResponse, NextRequest } from "next/server";
-import { neon } from "@neondatabase/serverless";
+import { getListingDetail } from "@/lib/listings";
 
-export async function GET(req : NextRequest){
-    const sql = neon(process.env.DATABASE_URL!);
+export async function GET(req: NextRequest) {
+  const listingIdParam = req.nextUrl.searchParams.get("listing_id");
+  const listingId = listingIdParam ? Number(listingIdParam) : NaN;
 
-    const user_id = req.nextUrl.searchParams.get("id");
+  if (!Number.isInteger(listingId) || listingId <= 0) {
+    return NextResponse.json(
+      { error: "A valid listing_id is required" },
+      { status: 400 },
+    );
+  }
 
-    const listing = await sql`SELECT listing_id, title, publish_date, author_id, type, subject, location, grade, hourly_price, description FROM listings WHERE (${user_id}::int IS NULL OR author_id = ${user_id});`;
-
-    return NextResponse.json(listing);
+  const listing = await getListingDetail(listingId);
+  return NextResponse.json(listing ? [listing] : []);
 }

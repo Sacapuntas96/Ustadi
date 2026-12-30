@@ -9,7 +9,12 @@ import {
   ListingCreationPageSkeleton,
   ListingCreationSkeleton,
 } from "@/components/Skeletons";
-import { GRADES, SUBJECTS } from "@/lib/constants";
+import {
+  DESCRIPTION_MAX_LENGTH,
+  DESCRIPTION_MIN_LENGTH,
+  GRADES,
+  SUBJECTS,
+} from "@/lib/constants";
 
 const COURSE_TYPES = ["En ligne", "Présentiel", "Hybride"];
 
@@ -35,8 +40,6 @@ const CITIES = [
   "Laâyoune",
   "Dakhla",
 ];
-
-const DESCRIPTION_MAX_LENGTH = 1000;
 
 type FieldErrors = Partial<
   Record<
@@ -85,6 +88,40 @@ export function ListingCreationContent() {
     setCityOpen(false);
   };
 
+  const clearForm = () => {
+    setTitle("");
+    setHourlyPrice("");
+    setDescription("");
+    setSelectedSubject("");
+    setSelectedGrade("");
+    setSelectedType("");
+    setSelectedCity("");
+    setErrors({});
+    setSubmitError("");
+  };
+
+  useEffect(() => {
+    const handleNavigationClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+
+      const link = event.target.closest("a");
+      if (!link || link.target === "_blank") return;
+
+      const destination = new URL(link.href, window.location.href);
+      if (destination.pathname !== pathname) clearForm();
+    };
+
+    const handleHistoryNavigation = () => clearForm();
+
+    document.addEventListener("click", handleNavigationClick, true);
+    window.addEventListener("popstate", handleHistoryNavigation);
+
+    return () => {
+      document.removeEventListener("click", handleNavigationClick, true);
+      window.removeEventListener("popstate", handleHistoryNavigation);
+    };
+  }, [pathname]);
+
   const clearError = (field: keyof FieldErrors) => {
     setErrors((prev) => {
       const next = prev[field] ? { ...prev } : prev;
@@ -113,8 +150,8 @@ export function ListingCreationContent() {
     if (!hourlyPrice.trim() || Number(hourlyPrice) <= 0) {
       nextErrors.hourly_price = "Veuillez saisir un tarif horaire valide.";
     }
-    if (!description.trim()) {
-      nextErrors.description = "Veuillez saisir une description.";
+    if (description.trim().length < DESCRIPTION_MIN_LENGTH) {
+      nextErrors.description = `La description doit contenir au moins ${DESCRIPTION_MIN_LENGTH} caractères.`;
     }
 
     setErrors(nextErrors);
@@ -134,7 +171,16 @@ export function ListingCreationContent() {
           city: selectedCity,
           description: description.trim(),
         }),
-      });
+} 
+    );
+
+    setSelectedCity("");
+    setSelectedSubject("");
+    setSelectedGrade("");
+    setSelectedType("");
+    setHourlyPrice("");
+    setDescription("");
+    setTitle("");
 
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -445,6 +491,7 @@ export function ListingCreationContent() {
                 id="description"
                 name="description"
                 rows={5}
+                minLength={DESCRIPTION_MIN_LENGTH}
                 maxLength={DESCRIPTION_MAX_LENGTH}
                 value={description}
                 onChange={(e) => {
@@ -453,7 +500,8 @@ export function ListingCreationContent() {
                 }}
               />
               <span className="contact-count">
-                {description.length} / {DESCRIPTION_MAX_LENGTH}
+                {description.trim().length} / {DESCRIPTION_MIN_LENGTH} caractères minimum ·{" "}
+                {description.length} / {DESCRIPTION_MAX_LENGTH} maximum
               </span>
               {errors.description && (
                 <p className="error">{errors.description}</p>

@@ -1,3 +1,7 @@
+export const DESCRIPTION_MAX_LENGTH = 1000;
+export const DESCRIPTION_MIN_LENGTH = 25;
+export const LISTINGS_PER_PAGE = 15;
+
 export const SUBJECTS = [
   "Français",
   "Arabe",

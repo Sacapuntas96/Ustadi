@@ -1309,6 +1309,43 @@ a.nav-link {
   padding: 24px;
 }
 
+.listing-page-related {
+  width: 100%;
+  margin-top: 24px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--grey-200);
+  border-radius: var(--radius-lg);
+}
+
+.listing-page-related h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.listing-page-related-empty {
+  min-height: 120px;
+  margin-top: 16px;
+}
+
+.listing-page-related-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.listing-page-related-skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 120px;
+  padding: 16px;
+  border: 1px solid var(--grey-200);
+  border-radius: var(--radius);
+}
+
 .listing-page-side-label {
   margin: 0 0 4px;
   font-size: 13px;
@@ -2124,6 +2161,10 @@ a.nav-link {
 
 @media (max-width: 640px) {
   .skeleton-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .listing-page-related-skeleton-grid {
     grid-template-columns: 1fr;
   }
 
